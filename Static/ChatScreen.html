@@ -268,7 +268,7 @@
                 e.stopPropagation();
                 if (!confirm('Are you sure you want to delete this chat session?')) return;
                 try {
-                    await fetch(`/chat/sessions/${s.id}`, { method: 'DELETE' });
+                    await Synapse.fetchJSON(`/chat/sessions/${s.id}`, { method: 'DELETE' });
                     if (currentSessionId === s.id) {
                         currentSessionId = null;
                         chatHistory = [];
@@ -452,7 +452,7 @@
         if (!confirm('Delete current chat session?')) return;
         if (currentSessionId) {
             try {
-                await fetch(`/chat/sessions/${currentSessionId}`, { method: 'DELETE' });
+                await Synapse.fetchJSON(`/chat/sessions/${currentSessionId}`, { method: 'DELETE' });
                 currentSessionId = null;
                 chatHistory = [];
                 renderHistory();
