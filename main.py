@@ -237,7 +237,7 @@ async def chat_endpoint(request: Request, payload: ChatRequest, user = Depends(a
     user_messages = [msg.model_dump() for msg in payload.messages if msg.role in ("user", "assistant")]
     final_messages = [system_prompt] + user_messages
 
-    payload = {
+    groq_payload = {
         "model": "llama-3.1-8b-instant",
         "messages": final_messages,
         "temperature": 0.7,
@@ -245,7 +245,7 @@ async def chat_endpoint(request: Request, payload: ChatRequest, user = Depends(a
 
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
-            response = await client.post(url, json=payload, headers=headers)
+            response = await client.post(url, json=groq_payload, headers=headers)
             response.raise_for_status()
             res_data = response.json()
             ai_text = res_data['choices'][0]['message']['content']
