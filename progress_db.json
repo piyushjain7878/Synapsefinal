@@ -1,0 +1,54 @@
+{
+    "Programming Fundamentals": {
+        "status": "in-progress",
+        "dependencies": []
+    },
+    "Data Structures": {
+        "status": "locked",
+        "dependencies": [
+            "Programming Fundamentals"
+        ]
+    },
+    "Algorithms": {
+        "status": "locked",
+        "dependencies": [
+            "Data Structures"
+        ]
+    },
+    "Databases": {
+        "status": "locked",
+        "dependencies": [
+            "Programming Fundamentals"
+        ]
+    },
+    "System Design": {
+        "status": "locked",
+        "dependencies": [
+            "Algorithms",
+            "Databases"
+        ]
+    },
+    "Web Development": {
+        "status": "in-progress",
+        "dependencies": []
+    },
+    "Frontend Architecture": {
+        "status": "locked",
+        "dependencies": [
+            "Web Development"
+        ]
+    },
+    "Backend APIs": {
+        "status": "locked",
+        "dependencies": [
+            "Web Development"
+        ]
+    },
+    "Cloud Deployment": {
+        "status": "locked",
+        "dependencies": [
+            "System Design",
+            "Backend APIs"
+        ]
+    }
+}

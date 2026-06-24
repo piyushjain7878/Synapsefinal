@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Synapse - About</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style type="text/tailwindcss">
+    :root {
+      --deep-blue: #0A0A2A;
+      --soft-gradient-start: #1a1a3a;
+      --soft-gradient-end: #0a0a2a;
+    }
+    body {
+      font-family: 'Spline Sans', sans-serif;
+    }
+    .hero-bg {
+      background: radial-gradient(ellipse at center, var(--soft-gradient-start), var(--soft-gradient-end));
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0);
+      background-size: 50px 50px;
+      animation: move-grid 20s linear infinite;
+      z-index: 0;
+    }
+    @keyframes move-grid {
+      0% { background-position: 0 0; }
+      100% { background-position: 50px 50px; }
+    }
+    @keyframes fade-in-down {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in-down {
+      animation: fade-in-down 0.8s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-800">
+<div class="relative min-h-screen flex flex-col">
+<header class="absolute top-0 left-0 right-0 z-20 px-10 py-5">
+<div class="container mx-auto flex items-center justify-between">
+<div class="flex items-center gap-3 text-white">
+<svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.3"></path>
+<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
+<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
+</svg>
+<h2 class="text-2xl font-bold tracking-tight">Synapse</h2>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Welcome.html">Home</a>
+<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="About.html">About</a>
+<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Features.html">Features</a>
+<a class="bg-white text-[var(--deep-blue)] font-bold py-2 px-6 rounded-full shadow-lg btn-hover-effect" href="Dashboard.html">
+            Start Learning
+        </a>
+</div>
+</div>
+</header>
+<main class="flex-grow flex items-center justify-center hero-bg">
+<div class="relative z-10 text-center px-4 py-32">
+<div class="max-w-3xl mx-auto">
+<h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6 animate-fade-in-down">
+            About Synapse
+        </h1>
+<p class="text-lg md:text-2xl text-gray-300 mb-10">
+            Synapse is an AI-powered personal learning assistant designed to transform the way you learn. We believe that true understanding comes from making connections, not from memorization. Our platform creates a living map of your knowledge and adapts to your unique learning style, providing you with a personal tutor that's infinitely patient and always available.
+        </p>
+<a href="Welcome.html" class="bg-white text-[var(--deep-blue)] font-bold py-4 px-10 rounded-full text-lg shadow-2xl btn-hover-effect">
+            Go Back
+        </a>
+</div>
+</div>
+</main>
+</div>
+</body>
+</html>

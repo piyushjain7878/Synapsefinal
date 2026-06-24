@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Synapse - Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/common.js?v=2"></script>
+<style type="text/tailwindcss">
+      :root {
+        --deep-blue: #0a2540;
+        --white: #ffffff;
+        --accent-color: #3b82f6;
+      }
+      body { font-family: "Spline Sans", sans-serif; }
+      .bg-gradient-soft {
+        background-image: linear-gradient(180deg, #f0f4ff 0%, var(--white) 100%);
+      }
+      .btn {
+        @apply flex items-center justify-center h-12 px-6 rounded-xl font-semibold text-base transition-all duration-300;
+      }
+      .btn-primary {
+        @apply bg-[var(--deep-blue)] text-white shadow-md hover:shadow-lg hover:bg-blue-900 hover:-translate-y-0.5;
+      }
+      .btn-secondary {
+        @apply bg-white text-[var(--deep-blue)] border border-gray-200 shadow-sm hover:shadow-md hover:bg-gray-50 hover:-translate-y-0.5;
+      }
+      .progress-ring { transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1); }
+      .nav-link-active {
+        color: var(--accent-color);
+        font-weight: 600;
+        border-bottom: 2px solid var(--accent-color);
+        padding-bottom: 4px;
+      }
+      .nav-link:hover { color: var(--accent-color); }
+      .stat-card {
+        @apply bg-white rounded-2xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-all duration-300 hover:scale-[1.02];
+      }
+    </style>
+</head>
+<body class="bg-gradient-soft text-[#1c1c0d]">
+<div class="relative flex size-full min-h-screen flex-col">
+<header class="bg-white/80 backdrop-blur-sm sticky top-0 z-50 border-b border-slate-100">
+<div class="container mx-auto px-6 lg:px-10">
+<div class="flex items-center justify-between h-20">
+<div class="flex items-center gap-3">
+<svg class="h-8 w-8 text-[var(--deep-blue)]" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.3"></path>
+<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
+<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
+</svg>
+<h1 class="text-2xl font-bold text-[var(--deep-blue)]">Synapse</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8 text-slate-600">
+<a class="text-sm font-medium transition-colors" href="Welcome.html">Home</a>
+<a class="text-sm font-medium transition-colors nav-link-active" href="Dashboard.html">Dashboard</a>
+<a class="text-sm font-medium transition-colors" href="CoursePage.html">Courses</a>
+<a class="text-sm font-medium transition-colors" href="ChatScreen.html">Tutor</a>
+<a class="text-sm font-medium transition-colors" href="Progress.html">Knowledge Graph</a>
+<a class="text-sm font-medium transition-colors" href="Settings.html">Settings</a>
+</nav>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-12 border-2 border-white shadow-md" style='background-image: url("https://placehold.co/100x100/0a2540/white?text=S");'></div>
+</div>
+</div>
+</header>
+<main class="flex-1">
+<div class="container mx-auto px-6 lg:px-10 py-12">
+<div class="max-w-5xl mx-auto">
+<div class="mb-10">
+<h2 class="text-4xl md:text-5xl font-bold text-[var(--deep-blue)]" id="greeting">Hello!</h2>
+<p class="text-lg text-gray-500 mt-2" id="subtitle">Loading your progress...</p>
+</div>
+
+<div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+<div class="stat-card text-center">
+<p class="text-3xl font-bold text-[var(--deep-blue)]" id="stat-percent">—</p>
+<p class="text-sm text-gray-500 mt-1">Complete</p>
+</div>
+<div class="stat-card text-center">
+<p class="text-3xl font-bold text-emerald-600" id="stat-completed">—</p>
+<p class="text-sm text-gray-500 mt-1">Topics Done</p>
+</div>
+<div class="stat-card text-center">
+<p class="text-3xl font-bold text-blue-600" id="stat-progress">—</p>
+<p class="text-sm text-gray-500 mt-1">In Progress</p>
+</div>
+<div class="stat-card text-center">
+<p class="text-3xl font-bold text-slate-400" id="stat-locked">—</p>
+<p class="text-sm text-gray-500 mt-1">Locked</p>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-8 flex flex-col items-center justify-center text-center h-full">
+<h3 class="text-xl font-bold text-[var(--deep-blue)] mb-4">Your Knowledge Map</h3>
+<div class="relative size-48">
+<svg class="size-full -rotate-90" viewBox="0 0 36 36">
+<path class="text-gray-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path id="progress-ring" class="text-[var(--deep-blue)] progress-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="0, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-bold text-[var(--deep-blue)]" id="ring-percent">0%</span>
+<span class="text-sm text-gray-500">Complete</span>
+</div>
+</div>
+<p class="text-sm text-gray-500 mt-4" id="current-topic"></p>
+</div>
+<div class="space-y-4">
+<button class="btn btn-primary w-full" onclick="window.location.href='ChatScreen.html'">
+<span class="material-symbols-outlined mr-2">smart_toy</span>
+Ask AI Tutor
+</button>
+<button class="btn btn-secondary w-full" onclick="window.location.href='CoursePage.html'">
+<span class="material-symbols-outlined mr-2">play_arrow</span>
+Continue Lesson
+</button>
+<button class="btn btn-secondary w-full" onclick="window.location.href='Progress.html'">
+<span class="material-symbols-outlined mr-2">trending_up</span>
+View Knowledge Graph
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+    async function loadDashboard() {
+        const name = Synapse.getUserName();
+        document.getElementById('greeting').textContent = `Hello, ${name}!`;
+
+        try {
+            const stats = await Synapse.fetchJSON('/progress/stats');
+            document.getElementById('stat-percent').textContent = stats.percent + '%';
+            document.getElementById('stat-completed').textContent = stats.completed;
+            document.getElementById('stat-progress').textContent = stats.in_progress;
+            document.getElementById('stat-locked').textContent = stats.locked;
+            document.getElementById('ring-percent').textContent = stats.percent + '%';
+            document.getElementById('progress-ring').setAttribute('stroke-dasharray', `${stats.percent}, 100`);
+
+            if (stats.current_topics.length > 0) {
+                document.getElementById('subtitle').textContent =
+                    `You're working on ${stats.current_topics.join(', ')}. Keep going!`;
+                document.getElementById('current-topic').textContent =
+                    `Current focus: ${stats.current_topics.join(', ')}`;
+            } else if (stats.percent === 100) {
+                document.getElementById('subtitle').textContent = 'Amazing — you\'ve completed every topic!';
+                document.getElementById('current-topic').textContent = 'All topics completed';
+            } else {
+                document.getElementById('subtitle').textContent = 'Pick a topic from your knowledge graph to continue.';
+                document.getElementById('current-topic').textContent = 'No active topics';
+            }
+        } catch (error) {
+            if (error.message !== 'Unauthorized') {
+                document.getElementById('subtitle').textContent = 'Could not load progress. Is the server running?';
+                Synapse.showToast('Start the server: uvicorn main:app --reload', 'error');
+            }
+        }
+    }
+    Synapse.setupMobileNav('Dashboard.html');
+    loadDashboard();
+</script>
+</body>
+</html>

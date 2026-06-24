@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Synapse - Secure Authentication</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/common.js?v=2"></script>
+<style type="text/tailwindcss">
+      :root {
+        --brand-primary: #2563eb;
+        --brand-dark: #0f172a;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        background-color: #f8fafc;
+      }
+      .glass-card {
+        @apply bg-white/70 backdrop-blur-xl border border-white shadow-xl shadow-slate-200/40 rounded-3xl overflow-hidden transition-all duration-300;
+      }
+      .input-field {
+        @apply w-full rounded-xl bg-slate-50/50 border border-slate-200 pl-12 pr-4 py-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all duration-200;
+      }
+      .auth-btn {
+        @apply flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-all duration-300 shadow-lg shadow-blue-500/30;
+      }
+</style>
+</head>
+<body class="text-slate-800 antialiased relative min-h-screen flex items-center justify-center overflow-x-hidden p-4">
+<!-- Background Ambient Glows -->
+<div class="absolute inset-0 overflow-hidden -z-10 pointer-events-none">
+    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-400/20 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-400/10 rounded-full blur-[150px]"></div>
+</div>
+
+<div class="w-full max-w-md">
+    <!-- Header Logo -->
+    <div class="flex items-center justify-center gap-3 text-slate-900 mb-8">
+        <svg class="h-10 w-10 text-blue-600" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.2"></path>
+            <path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
+            <path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
+        </svg>
+        <h1 class="text-3xl font-bold tracking-tight">Synapse</h1>
+    </div>
+
+    <div class="glass-card p-8">
+        <!-- Tabs -->
+        <div class="flex mb-8 border-b border-slate-200">
+            <button id="tab-login" class="flex-1 pb-4 text-center font-bold text-blue-600 border-b-2 border-blue-600 transition-colors">Sign In</button>
+            <button id="tab-register" class="flex-1 pb-4 text-center font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-600 transition-colors">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-6 block">
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">Email Address</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+                    <input class="input-field" id="login-email" type="email" placeholder="you@example.com" maxlength="100" required/>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-2">
+                <div class="flex justify-between items-center ml-1">
+                    <label class="text-sm font-semibold text-slate-700">Password</label>
+                    <button type="button" id="btn-forgot-password" class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors">Forgot Password?</button>
+                </div>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">key</span>
+                    <input class="input-field" id="login-password" type="password" placeholder="••••••••" minlength="8" maxlength="100" required/>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-btn">
+                <span>Sign In</span>
+                <span class="material-symbols-outlined text-[20px]">login</span>
+            </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="space-y-6 hidden">
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">Display Name</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">person</span>
+                    <input class="input-field" id="register-name" type="text" placeholder="Your Name" minlength="2" maxlength="50" required/>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">Email Address</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+                    <input class="input-field" id="register-email" type="email" placeholder="you@example.com" maxlength="100" required/>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">Secure Password</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+                    <input class="input-field" id="register-password" type="password" placeholder="••••••••" minlength="8" maxlength="100" required/>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-btn">
+                <span>Create Account</span>
+                <span class="material-symbols-outlined text-[20px]">person_add</span>
+            </button>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="forgot-form" class="space-y-6 hidden">
+            <p class="text-sm text-slate-500 text-center mb-4">Enter your email address to receive a secure password reset token.</p>
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">Email Address</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+                    <input class="input-field" id="forgot-email" type="email" placeholder="you@example.com" maxlength="100" required/>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-btn">
+                <span>Send Reset Token</span>
+                <span class="material-symbols-outlined text-[20px]">send</span>
+            </button>
+            <button type="button" id="btn-back-login" class="w-full text-center text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors mt-2">Back to Login</button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    // Tab switching logic
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const formLogin = document.getElementById('login-form');
+    const formRegister = document.getElementById('register-form');
+    const formForgot = document.getElementById('forgot-form');
+    
+    const activeTabClasses = "flex-1 pb-4 text-center font-bold text-blue-600 border-b-2 border-blue-600 transition-colors";
+    const inactiveTabClasses = "flex-1 pb-4 text-center font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-600 transition-colors";
+
+    tabLogin.addEventListener('click', () => {
+        formLogin.classList.remove('hidden');
+        formRegister.classList.add('hidden');
+        formForgot.classList.add('hidden');
+        tabLogin.className = activeTabClasses;
+        tabRegister.className = inactiveTabClasses;
+    });
+
+    tabRegister.addEventListener('click', () => {
+        formRegister.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+        formForgot.classList.add('hidden');
+        tabRegister.className = activeTabClasses;
+        tabLogin.className = inactiveTabClasses;
+    });
+
+    document.getElementById('btn-forgot-password').addEventListener('click', () => {
+        formLogin.classList.add('hidden');
+        formForgot.classList.remove('hidden');
+        tabLogin.className = inactiveTabClasses;
+        tabRegister.className = inactiveTabClasses;
+    });
+
+    document.getElementById('btn-back-login').addEventListener('click', () => {
+        tabLogin.click();
+    });
+
+    // API Handlers
+    formLogin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        
+        try {
+            const btn = formLogin.querySelector('button[type="submit"]');
+            btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">sync</span><span>Authenticating...</span>`;
+            
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            
+            if (!response.ok) throw new Error((await response.json()).detail || 'Login failed');
+            
+            const data = await response.json();
+            localStorage.setItem('synapse_access_token', data.access_token);
+            Synapse.showToast('Login successful!', 'success');
+            setTimeout(() => { window.location.href = 'Welcome.html'; }, 500);
+        } catch (error) {
+            Synapse.showToast(error.message, 'error');
+            const btn = formLogin.querySelector('button[type="submit"]');
+            btn.innerHTML = `<span>Sign In</span><span class="material-symbols-outlined text-[20px]">login</span>`;
+        }
+    });
+
+    formRegister.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('register-name').value;
+        const email = document.getElementById('register-email').value;
+        const password = document.getElementById('register-password').value;
+        
+        try {
+            const btn = formRegister.querySelector('button[type="submit"]');
+            btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">sync</span><span>Registering...</span>`;
+            
+            const response = await fetch('/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            
+            if (!response.ok) throw new Error((await response.json()).detail || 'Registration failed');
+            
+            const data = await response.json();
+            localStorage.setItem('synapse_user_name', name);
+            Synapse.showToast('Account created successfully! Please log in.', 'success');
+            
+            // Auto switch to login
+            setTimeout(() => {
+                tabLogin.click();
+                document.getElementById('login-email').value = email;
+                document.getElementById('login-password').value = password;
+            }, 1500);
+            
+        } catch (error) {
+            Synapse.showToast(error.message, 'error');
+            const btn = formRegister.querySelector('button[type="submit"]');
+            btn.innerHTML = `<span>Create Account</span><span class="material-symbols-outlined text-[20px]">person_add</span>`;
+        }
+    });
+
+    formForgot.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('forgot-email').value;
+        try {
+            const btn = formForgot.querySelector('button[type="submit"]');
+            btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">sync</span><span>Sending...</span>`;
+            
+            const response = await fetch('/auth/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            
+            if (!response.ok) throw new Error('Request failed');
+            Synapse.showToast('If the email is registered, a reset token has been generated.', 'success');
+            setTimeout(() => { tabLogin.click(); }, 2000);
+        } catch (error) {
+            Synapse.showToast('Error requesting password reset', 'error');
+            const btn = formForgot.querySelector('button[type="submit"]');
+            btn.innerHTML = `<span>Send Reset Token</span><span class="material-symbols-outlined text-[20px]">send</span>`;
+        }
+    });
+
+    // Check if already logged in
+    if (localStorage.getItem('synapse_access_token')) {
+        window.location.href = 'Welcome.html';
+    }
+</script>
+</body>
+</html>

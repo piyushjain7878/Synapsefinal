@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Synapse - Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/common.js?v=2"></script>
+<style type="text/tailwindcss">
+      :root {
+        --brand-primary: #2563eb;
+        --brand-dark: #0f172a;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        background-color: #f8fafc;
+      }
+      .nav-link {
+        @apply text-sm font-medium text-slate-500 hover:text-blue-600 transition-colors duration-200;
+      }
+      .nav-link-active {
+        @apply text-blue-600 font-semibold border-b-2 border-blue-600 pb-1;
+      }
+      .glass-card {
+        @apply bg-white/70 backdrop-blur-xl border border-white shadow-xl shadow-slate-200/40 rounded-3xl overflow-hidden transition-all duration-300;
+      }
+      .input-field {
+        @apply w-full rounded-xl bg-slate-50/50 border border-slate-200 px-4 py-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all duration-200;
+      }
+      /* Toggle Switch */
+      .toggle-checkbox:checked {
+        @apply right-0 border-blue-500;
+        right: 0;
+        border-color: #2563eb;
+      }
+      .toggle-checkbox:checked + .toggle-label {
+        @apply bg-blue-500;
+        background-color: #2563eb;
+      }
+      .toggle-checkbox {
+        right: 0;
+        z-index: 1;
+        border-color: #e2e8f0;
+        transition: all 0.3s;
+      }
+      .toggle-label {
+        background-color: #cbd5e1;
+        transition: all 0.3s;
+      }
+</style>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+</head>
+<body class="text-slate-800 antialiased relative overflow-x-hidden">
+<!-- Background Ambient Glows -->
+<div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-400/20 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-400/10 rounded-full blur-[150px]"></div>
+</div>
+
+<div class="relative flex min-h-screen flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-white/40 px-6 md:px-10 py-4 bg-white/60 backdrop-blur-md sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-slate-900 cursor-pointer hover:opacity-80 transition-opacity">
+<svg class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.2"></path>
+<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
+<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
+</svg>
+<h1 class="text-xl font-bold tracking-tight">Synapse</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="nav-link" href="Welcome.html">Home</a>
+<a class="nav-link" href="Dashboard.html">Dashboard</a>
+<a class="nav-link" href="CoursePage.html">Courses</a>
+<a class="nav-link" href="ChatScreen.html">Tutor</a>
+<a class="nav-link" href="Progress.html">Knowledge Graph</a>
+<a class="nav-link nav-link-active" href="Settings.html">Settings</a>
+</nav>
+</div>
+<div class="relative flex items-center gap-4">
+<button class="notification-button flex h-10 w-10 items-center justify-center rounded-full bg-white/50 text-slate-600 hover:bg-white/80 transition-colors">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+<div id="notification-window" class="notification-window absolute right-12 top-12 hidden w-80 rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 z-50 overflow-hidden">
+<div class="px-4 py-3 border-b border-gray-100 bg-slate-50">
+<h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Notifications</h3>
+</div>
+<div class="p-8 text-center text-slate-500 text-sm">
+<span class="material-symbols-outlined text-4xl mb-2 opacity-50">notifications_paused</span>
+<p>No new notifications</p>
+</div>
+</div>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 ring-2 ring-white shadow-md cursor-pointer hover:scale-105 transition-transform" style='background-image: url("https://placehold.co/100x100/2563eb/white?text=S");'></div>
+</div>
+</header>
+
+<main class="flex-1 flex justify-center py-12 px-4 sm:px-6 lg:px-8">
+<div class="w-full max-w-4xl flex flex-col md:flex-row gap-8">
+    
+    <!-- Sidebar Menu -->
+    <aside class="w-full md:w-64 shrink-0 space-y-2">
+        <h2 class="text-3xl font-bold text-slate-900 mb-8 pl-4">Settings</h2>
+        <nav class="flex flex-col gap-1">
+            <button id="tab-profile" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl bg-blue-50 text-blue-700 transition-colors text-left">
+                <span class="material-symbols-outlined text-[20px]">person</span>
+                Profile & Account
+            </button>
+            <button id="tab-ai" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors text-left group">
+                <span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-slate-600 transition-colors">psychology</span>
+                AI Preferences
+            </button>
+            <div class="pt-4 mt-4 border-t border-slate-200">
+                <button id="btn-logout" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-red-600 bg-red-50 hover:bg-red-100 transition-colors text-left w-full">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    Log Out
+                </button>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Settings Content -->
+    <div class="flex-1 space-y-8">
+        
+        <!-- Profile Section -->
+        <section id="profile-section" class="glass-card p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined">badge</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Personal Information</h3>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-slate-700 ml-1" for="name">Display Name</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">person</span>
+                        <input class="input-field" style="padding-left: 3rem;" id="name" type="text" placeholder="Your name" value="Learner" minlength="2" maxlength="50" required/>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-slate-700 ml-1" for="email">Email Address</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+                        <input class="input-field" style="padding-left: 3rem;" id="email" type="email" placeholder="you@example.com" disabled/>
+                    </div>
+                    <p class="text-xs text-slate-500 ml-1 mt-1">Email cannot be changed.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Preferences Section -->
+        <section id="ai-section" class="glass-card p-8 hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined">smart_toy</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">AI Tutor Preferences</h3>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                    <div>
+                        <h4 class="text-base font-semibold text-slate-800">Learning Style</h4>
+                        <p class="text-sm text-slate-500 mt-1">How should the AI explain complex topics?</p>
+                    </div>
+                    <select class="w-full sm:w-48 input-field cursor-pointer font-medium" id="teaching-style">
+                        <option>Socratic (Ask questions)</option>
+                        <option selected>Direct Explanation</option>
+                        <option>Analogy-heavy</option>
+                    </select>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                    <div>
+                        <h4 class="text-base font-semibold text-slate-800">Learning Pace</h4>
+                        <p class="text-sm text-slate-500 mt-1">Adjust the speed of progression.</p>
+                    </div>
+                    <select class="w-full sm:w-48 input-field cursor-pointer font-medium" id="learning-pace">
+                        <option>Relaxed</option>
+                        <option selected>Standard</option>
+                        <option>Intensive</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                    <div>
+                        <h4 class="text-base font-semibold text-slate-800">Strict Progress Validation</h4>
+                        <p class="text-sm text-slate-500 mt-1 text-balance">AI will thoroughly test your knowledge before marking courses as completed.</p>
+                    </div>
+                    <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="toggleStrict" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/>
+                        <label for="toggleStrict" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Save Button -->
+        <div class="flex justify-end pt-4">
+            <button id="save-btn" class="group flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-blue-600 text-white font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg shadow-blue-500/30 transform hover:-translate-y-1">
+                <span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">save</span>
+                Save Changes
+            </button>
+        </div>
+
+    </div>
+</div>
+</main>
+</div>
+
+<script>
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const teachingStyle = document.getElementById('teaching-style');
+    const learningPace = document.getElementById('learning-pace');
+    const toggleStrict = document.getElementById('toggleStrict');
+    
+    // Notifications Logic
+    const notificationButton = document.querySelector('.notification-button');
+    const notificationWindow = document.getElementById('notification-window');
+    
+    notificationButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        notificationWindow.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!notificationWindow.contains(event.target) && !notificationButton.contains(event.target)) {
+            notificationWindow.classList.add('hidden');
+        }
+    });
+
+    // Tab Switching Logic
+    const tabProfile = document.getElementById('tab-profile');
+    const tabAi = document.getElementById('tab-ai');
+    const profileSection = document.getElementById('profile-section');
+    const aiSection = document.getElementById('ai-section');
+
+    const activeClasses = "flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl bg-blue-50 text-blue-700 transition-colors text-left";
+    const inactiveClasses = "flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors text-left group";
+
+    tabProfile.addEventListener('click', () => {
+        profileSection.classList.remove('hidden');
+        aiSection.classList.add('hidden');
+        tabProfile.className = activeClasses;
+        tabAi.className = inactiveClasses;
+    });
+
+    tabAi.addEventListener('click', () => {
+        aiSection.classList.remove('hidden');
+        profileSection.classList.add('hidden');
+        tabAi.className = activeClasses;
+        tabProfile.className = inactiveClasses;
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+        Synapse.logout();
+    });
+
+    // Load saved settings
+    const loadSettings = () => {
+        if (localStorage.getItem('synapse_user_name')) nameInput.value = localStorage.getItem('synapse_user_name');
+        if (localStorage.getItem('synapse_teaching_style')) teachingStyle.value = localStorage.getItem('synapse_teaching_style');
+        if (localStorage.getItem('synapse_learning_pace')) learningPace.value = localStorage.getItem('synapse_learning_pace');
+        if (localStorage.getItem('synapse_strict_mode') !== null) {
+            toggleStrict.checked = localStorage.getItem('synapse_strict_mode') === 'true';
+        }
+        // In a real app we'd fetch the user profile from the backend to display the email
+    };
+    loadSettings();
+
+    document.getElementById('save-btn').addEventListener('click', () => {
+        const btn = document.getElementById('save-btn');
+        
+        // Save to localStorage
+        localStorage.setItem('synapse_user_name', nameInput.value.trim() || 'Learner');
+        localStorage.setItem('synapse_teaching_style', teachingStyle.value);
+        localStorage.setItem('synapse_learning_pace', learningPace.value);
+        localStorage.setItem('synapse_strict_mode', toggleStrict.checked);
+        
+        // Button saving animation
+        const originalText = btn.innerHTML;
+        btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">sync</span> Saving...`;
+        
+        setTimeout(() => {
+            btn.innerHTML = `<span class="material-symbols-outlined text-[20px]">check</span> Saved!`;
+            btn.classList.add('bg-emerald-600', 'shadow-emerald-500/30');
+            btn.classList.remove('bg-blue-600', 'shadow-blue-500/30');
+            
+            Synapse.showToast('Settings saved successfully', 'success');
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('bg-emerald-600', 'shadow-emerald-500/30');
+                btn.classList.add('bg-blue-600', 'shadow-blue-500/30');
+            }, 2000);
+        }, 600);
+    });
+
+    Synapse.setupMobileNav('Settings.html');
+</script>
+</body>
+</html>
