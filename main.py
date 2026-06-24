@@ -61,6 +61,12 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DATA_DIR = "data"
 STATIC_DIR = "Static"
 
+from fastapi.responses import RedirectResponse
+
+@app.get("/")
+async def root_redirect():
+    return RedirectResponse(url="/Welcome.html")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
