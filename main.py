@@ -26,6 +26,18 @@ logging.basicConfig(
 )
 logger = logging.getLogger("synapse.main")
 
+# Error monitoring — activates only when SENTRY_DSN is set and sentry-sdk is
+# installed, so it's a no-op in dev and never a hard dependency.
+_sentry_dsn = os.getenv("SENTRY_DSN")
+if _sentry_dsn:
+    try:
+        import sentry_sdk
+        sentry_sdk.init(dsn=_sentry_dsn, traces_sample_rate=0.1,
+                        environment=os.getenv("ENVIRONMENT", "development"))
+        logger.info("Sentry error monitoring enabled.")
+    except ImportError:
+        logger.warning("SENTRY_DSN set but sentry-sdk not installed; skipping.")
+
 app = FastAPI()
 
 if os.getenv("ENVIRONMENT") == "production":
@@ -47,9 +59,36 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 app.include_router(auth.router)
 
+import documents
+import study
+app.include_router(documents.router)
+app.include_router(study.router)
+
+# Content Security Policy — allows the specific CDNs the frontend loads
+# (lucide, KaTeX, Google Fonts) and nothing else. 'unsafe-inline' is required
+# because pages use inline <script>/style; tighten with nonces in a later pass.
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; "
+    "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; "
+    "img-src 'self' data: blob:; "
+    "connect-src 'self'; "
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+)
+
 @app.middleware("http")
-async def add_cache_control_header(request, call_next):
+async def add_security_and_cache_headers(request, call_next):
     response = await call_next(request)
+    # Security headers on every response
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(self), camera=()"
+    response.headers["Content-Security-Policy"] = CSP
+    if os.getenv("ENVIRONMENT") == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    # No-cache for HTML/JS so redeploys are picked up immediately
     if request.url.path.endswith(".html") or request.url.path.endswith(".js"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
@@ -67,12 +106,40 @@ from fastapi.responses import RedirectResponse
 async def root_redirect():
     return RedirectResponse(url="/Welcome.html")
 
+@app.get("/health")
+async def health():
+    """Liveness probe — process is up. Cheap, no dependencies."""
+    return {"status": "ok"}
+
+@app.get("/ready")
+async def ready():
+    """Readiness probe — the database is reachable."""
+    try:
+        conn = database.get_db()
+        conn.execute("SELECT 1").fetchone()
+        conn.close()
+        return {"status": "ready", "database": database.db.BACKEND}
+    except Exception as e:
+        logger.error(f"Readiness check failed: {e}")
+        return JSONResponse(status_code=503, content={"status": "not_ready", "detail": "database unavailable"})
+
+# CORS — explicit allowlist from ALLOWED_ORIGINS (comma-separated).
+# The app is same-origin (frontend is served by this server), so no cross-origin
+# access is needed by default. A wildcard with credentials is both insecure and
+# rejected by browsers, so we never use "*" here.
+_allowed = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+if not _allowed and os.getenv("ENVIRONMENT") != "production":
+    # Dev convenience only: allow common local hosts.
+    _allowed = [
+        "http://localhost:8000", "http://127.0.0.1:8000",
+        "http://localhost:3000", "http://127.0.0.1:3000",
+    ]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allowed,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 from pydantic import BaseModel, Field

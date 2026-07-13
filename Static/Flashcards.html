@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards — Synapse</title>
+<meta name="description" content="Generate and study flashcard decks from your documents, notes, and conversations.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
+<style>
+  .flip-scene { perspective: 1400px; }
+  .flip-card { position: relative; width: 100%; min-height: 320px; transform-style: preserve-3d; transition: transform 520ms var(--ease-out); cursor: pointer; }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--rounded-xl); border: 1px solid var(--border-hairline); background: var(--surface-card); box-shadow: var(--shadow-1); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+  .flip-back { transform: rotateY(180deg); background: var(--color-canvas-soft); }
+  @media (prefers-reduced-motion: reduce) { .flip-card { transition: none; } }
+</style>
+</head>
+<body class="app-body">
+
+<div id="synapse-nav"></div>
+<div class="app-main">
+  <div id="synapse-header"></div>
+  <main class="app-content" style="max-width:860px">
+
+    <div class="reveal in" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div>
+        <h1 class="t-heading-2">Flashcards</h1>
+        <p style="font-size:14px;color:var(--text-muted);margin:6px 0 0">Auto-generate decks and drill them with spaced study mode.</p>
+      </div>
+      <button id="new-deck-btn" class="btn btn-primary"><i data-lucide="plus" style="width:15px;height:15px"></i> New deck</button>
+    </div>
+
+    <div id="gen-panel" class="card card-pad reveal in" style="margin-bottom:20px;display:none">
+      <h2 class="t-title" style="font-size:16px;margin-bottom:14px">Create a deck</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <label class="field-label" style="grid-column:1/-1">Title
+          <input id="d-title" class="input" placeholder="e.g. Organic Chemistry — Reactions" maxlength="120">
+        </label>
+        <label class="field-label">Source
+          <select id="d-source" class="input">
+            <option value="topic">A topic</option>
+            <option value="docs">Documents / notes</option>
+            <option value="chat">A chat session</option>
+          </select>
+        </label>
+        <label class="field-label">Cards: <span id="dcount-val" style="font-weight:600;color:var(--color-primary)">10</span>
+          <input id="d-count" type="range" min="4" max="30" value="10" style="width:100%">
+        </label>
+        <div id="d-picker" style="grid-column:1/-1"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button id="d-generate" class="btn btn-primary"><i data-lucide="sparkles" style="width:15px;height:15px"></i> Generate deck</button>
+        <button id="d-cancel" class="btn btn-utility">Cancel</button>
+      </div>
+    </div>
+
+    <div id="study-view" style="display:none"></div>
+
+    <div id="deck-list" class="reveal in" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+      <div class="skeleton" style="height:120px"></div>
+    </div>
+  </main>
+</div>
+
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  Synapse.renderNav('flashcards');
+
+  const genPanel = document.getElementById('gen-panel');
+  const studyView = document.getElementById('study-view');
+  const listEl = document.getElementById('deck-list');
+
+  document.getElementById('d-count').addEventListener('input', e => document.getElementById('dcount-val').textContent = e.target.value);
+
+  // ---- Source picker ----
+  const sourceSel = document.getElementById('d-source');
+  const picker = document.getElementById('d-picker');
+  async function renderPicker() {
+    const type = sourceSel.value;
+    if (type === 'topic') {
+      picker.innerHTML = `<label class="field-label">Topic<input id="d-topic" class="input" placeholder="e.g. Cellular Respiration" maxlength="120"></label>`;
+    } else if (type === 'docs') {
+      picker.innerHTML = `<div class="field-label">Select documents<div id="doc-choices" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">Loading…</div></div>`;
+      try {
+        const [pdfs, notes] = await Promise.all([Synapse.fetchJSON('/documents?category=pdf'), Synapse.fetchJSON('/documents?category=notes')]);
+        const all = [...pdfs.documents, ...notes.documents].filter(d => d.status === 'ready');
+        document.getElementById('doc-choices').innerHTML = all.length ? all.map(d => `<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" class="doc-choice" value="${d.id}"> ${Synapse.escapeHtml(d.filename)}</label>`).join('')
+          : '<span style="font-size:13px;color:var(--text-muted)">No ready documents. <a href="Library.html">Upload some →</a></span>';
+      } catch (e) { document.getElementById('doc-choices').textContent = 'Could not load documents.'; }
+    } else {
+      picker.innerHTML = `<div class="field-label">Chat session<div id="chat-choices" style="margin-top:4px">Loading…</div></div>`;
+      try {
+        const res = await Synapse.fetchJSON('/chat/sessions');
+        document.getElementById('chat-choices').innerHTML = res.sessions.length ? `<select id="d-chat" class="input">${res.sessions.map(s => `<option value="${s.id}">${Synapse.escapeHtml(s.title)}</option>`).join('')}</select>`
+          : '<span style="font-size:13px;color:var(--text-muted)">No chat sessions yet.</span>';
+      } catch (e) { document.getElementById('chat-choices').textContent = 'Could not load sessions.'; }
+    }
+  }
+  sourceSel.addEventListener('change', renderPicker);
+
+  function showGen(show) { genPanel.style.display = show ? 'block' : 'none'; if (show) renderPicker(); }
+  document.getElementById('new-deck-btn').addEventListener('click', () => showGen(true));
+  document.getElementById('d-cancel').addEventListener('click', () => showGen(false));
+
+  document.getElementById('d-generate').addEventListener('click', async () => {
+    const title = document.getElementById('d-title').value.trim();
+    if (!title) { Synapse.showToast('Give your deck a title', 'warning'); return; }
+    const type = sourceSel.value;
+    const body = { title, source_type: type, count: +document.getElementById('d-count').value, source_ids: [] };
+    if (type === 'topic') { body.topic = document.getElementById('d-topic').value.trim(); if (!body.topic) { Synapse.showToast('Enter a topic', 'warning'); return; } }
+    else if (type === 'docs') { body.source_ids = [...document.querySelectorAll('.doc-choice:checked')].map(c => c.value); if (!body.source_ids.length) { Synapse.showToast('Select at least one document', 'warning'); return; } }
+    else { const sel = document.getElementById('d-chat'); if (!sel) { Synapse.showToast('No chat session available', 'warning'); return; } body.source_ids = [sel.value]; }
+
+    const btn = document.getElementById('d-generate');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Generating…';
+    try {
+      const res = await Synapse.fetchJSON('/study/decks/generate', { method: 'POST', body: JSON.stringify(body) });
+      showGen(false); loadList(); study(res.deck);
+    } catch (e) { Synapse.showToast(e.message || 'Generation failed', 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = Synapse.icon('sparkles', 15) + ' Generate deck'; Synapse.refreshIcons(); }
+  });
+
+  // ---- Study mode ----
+  let deck = null, order = [], idx = 0, flipped = false;
+  function study(d) {
+    deck = d; order = d.cards.map((_, i) => i); idx = 0; flipped = false;
+    listEl.style.display = 'none'; genPanel.style.display = 'none';
+    studyView.style.display = 'block';
+    renderStudy();
+    studyView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderStudy() {
+    if (!deck.cards.length) { studyView.innerHTML = '<div class="card card-pad" style="text-align:center">This deck is empty.</div>'; return; }
+    const card = deck.cards[order[idx]];
+    const knownCount = deck.cards.filter(c => c.known).length;
+    studyView.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div><h2 class="t-title" style="font-size:17px">${Synapse.escapeHtml(deck.title)}</h2>
+          <span style="font-size:13px;color:var(--text-muted)">Card ${idx + 1} of ${order.length} · ${knownCount}/${deck.cards.length} known</span></div>
+        <div style="display:flex;gap:8px">
+          <button id="shuffle" class="btn btn-utility"><i data-lucide="shuffle" style="width:14px;height:14px"></i> Shuffle</button>
+          <button id="regen" class="btn btn-utility"><i data-lucide="refresh-cw" style="width:14px;height:14px"></i> Regenerate</button>
+          <button id="exit-study" class="btn btn-utility">Done</button>
+        </div>
+      </div>
+      <div style="height:5px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden;margin-bottom:20px">
+        <div style="height:100%;width:${Math.round((idx + 1) / order.length * 100)}%;background:var(--color-primary);border-radius:3px;transition:width 200ms ease"></div>
+      </div>
+      <div class="flip-scene">
+        <div class="flip-card ${flipped ? 'flipped' : ''}" id="flip">
+          <div class="flip-face">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--text-caption);margin-bottom:14px">Question ${card.known ? '· ✓ known' : ''}</span>
+            <div style="font-size:19px;font-weight:600;line-height:1.4">${Synapse.escapeHtml(card.question)}</div>
+            <span style="font-size:12px;color:var(--text-caption);margin-top:20px">Click to reveal answer</span>
+          </div>
+          <div class="flip-face flip-back">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--text-caption);margin-bottom:14px">Answer</span>
+            <div style="font-size:16px;line-height:1.55">${Synapse.escapeHtml(card.answer)}</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button id="mark-unknown" class="btn btn-utility btn-block" style="justify-content:center"><i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> Still learning</button>
+        <button id="mark-known" class="btn btn-primary btn-block" style="justify-content:center"><i data-lucide="check" style="width:15px;height:15px"></i> I know this</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <button id="prev-card" class="btn btn-utility" ${idx === 0 ? 'disabled' : ''}><i data-lucide="chevron-left" style="width:15px;height:15px"></i> Previous</button>
+        <button id="next-card" class="btn btn-utility" ${idx === order.length - 1 ? 'disabled' : ''}>Next <i data-lucide="chevron-right" style="width:15px;height:15px"></i></button>
+      </div>`;
+    Synapse.refreshIcons();
+
+    document.getElementById('flip').addEventListener('click', () => { flipped = !flipped; document.getElementById('flip').classList.toggle('flipped'); });
+    document.getElementById('shuffle').addEventListener('click', () => { order = shuffle(order); idx = 0; flipped = false; renderStudy(); });
+    document.getElementById('regen').addEventListener('click', regenerate);
+    document.getElementById('exit-study').addEventListener('click', exitStudy);
+    document.getElementById('mark-known').addEventListener('click', () => markCard(true));
+    document.getElementById('mark-unknown').addEventListener('click', () => markCard(false));
+    document.getElementById('prev-card').addEventListener('click', () => { if (idx > 0) { idx--; flipped = false; renderStudy(); } });
+    document.getElementById('next-card').addEventListener('click', () => { if (idx < order.length - 1) { idx++; flipped = false; renderStudy(); } });
+  }
+
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  async function markCard(known) {
+    const card = deck.cards[order[idx]];
+    card.known = known;
+    try { await Synapse.fetchJSON(`/study/cards/${card.id}/known`, { method: 'POST', body: JSON.stringify({ known }) }); } catch (e) {}
+    if (idx < order.length - 1) { idx++; flipped = false; }
+    renderStudy();
+  }
+
+  async function regenerate() {
+    const ok = await Synapse.confirm({
+      title: 'Regenerate deck?',
+      body: 'Fresh cards will be generated and the current cards will be replaced. This cannot be undone.',
+      confirmText: 'Regenerate', danger: true,
+    });
+    if (!ok) return;
+    const btn = document.getElementById('regen');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+    try {
+      const res = await Synapse.fetchJSON(`/study/decks/${deck.id}/regenerate`, { method: 'POST' });
+      Synapse.showToast('Deck regenerated', 'success'); study(res.deck); loadList();
+    } catch (e) { Synapse.showToast(e.message || 'Could not regenerate', 'error'); btn.disabled = false; Synapse.refreshIcons(); }
+  }
+
+  function exitStudy() { studyView.style.display = 'none'; listEl.style.display = 'grid'; deck = null; loadList(); }
+
+  // ---- List ----
+  async function loadList() {
+    try {
+      const res = await Synapse.fetchJSON('/study/decks');
+      const decks = res.decks || [];
+      if (!decks.length) {
+        listEl.style.gridTemplateColumns = '1fr';
+        listEl.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted)">
+          <i data-lucide="layers" style="width:32px;height:32px;color:var(--color-primary);margin-bottom:8px"></i>
+          <div style="font-size:15px;font-weight:600;color:var(--text-body)">No decks yet</div>
+          <div style="font-size:13.5px;margin-top:4px">Generate one from a topic, your documents, or a chat.</div></div>`;
+        Synapse.refreshIcons(); return;
+      }
+      listEl.style.gridTemplateColumns = 'repeat(auto-fill,minmax(240px,1fr))';
+      listEl.innerHTML = decks.map(d => `
+        <div class="cap-card" style="cursor:pointer" data-open="${d.id}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <span class="icon-tile" style="background:var(--color-accent-pink)"><i data-lucide="layers" style="width:20px;height:20px;color:var(--color-accent-pink-deep)"></i></span>
+            <button class="icon-btn" data-del="${d.id}" aria-label="Delete deck"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button>
+          </div>
+          <div style="font-size:15px;font-weight:600;margin:12px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Synapse.escapeHtml(d.title)}</div>
+          <div style="font-size:12.5px;color:var(--text-muted)">${d.card_count} cards · ${d.known_count} known</div>
+          <div style="height:5px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden;margin-top:10px">
+            <div style="height:100%;width:${d.card_count ? Math.round(d.known_count / d.card_count * 100) : 0}%;background:var(--color-accent-green);border-radius:3px"></div>
+          </div>
+        </div>`).join('');
+      listEl.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-del]')) return;
+        try { const r = await Synapse.fetchJSON('/study/decks/' + el.dataset.open); study(r.deck); }
+        catch (err) { Synapse.showToast('Could not open deck', 'error'); }
+      }));
+      listEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try { await Synapse.fetchJSON('/study/decks/' + b.dataset.del, { method: 'DELETE' }); loadList(); }
+        catch (err) { Synapse.showToast('Delete failed', 'error'); }
+      }));
+      Synapse.refreshIcons();
+    } catch (e) { listEl.innerHTML = '<div class="card card-pad" style="text-align:center;color:var(--text-muted)">Could not load decks.</div>'; }
+  }
+
+  loadList();
+  Synapse.trackStudyTime();
+  Synapse.initMotion();
+});
+</script>
+</body>
+</html>

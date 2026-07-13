@@ -1,167 +1,324 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Synapse - Dashboard</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script src="js/common.js?v=2"></script>
-<style type="text/tailwindcss">
-      :root {
-        --deep-blue: #0a2540;
-        --white: #ffffff;
-        --accent-color: #3b82f6;
-      }
-      body { font-family: "Spline Sans", sans-serif; }
-      .bg-gradient-soft {
-        background-image: linear-gradient(180deg, #f0f4ff 0%, var(--white) 100%);
-      }
-      .btn {
-        @apply flex items-center justify-center h-12 px-6 rounded-xl font-semibold text-base transition-all duration-300;
-      }
-      .btn-primary {
-        @apply bg-[var(--deep-blue)] text-white shadow-md hover:shadow-lg hover:bg-blue-900 hover:-translate-y-0.5;
-      }
-      .btn-secondary {
-        @apply bg-white text-[var(--deep-blue)] border border-gray-200 shadow-sm hover:shadow-md hover:bg-gray-50 hover:-translate-y-0.5;
-      }
-      .progress-ring { transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1); }
-      .nav-link-active {
-        color: var(--accent-color);
-        font-weight: 600;
-        border-bottom: 2px solid var(--accent-color);
-        padding-bottom: 4px;
-      }
-      .nav-link:hover { color: var(--accent-color); }
-      .stat-card {
-        @apply bg-white rounded-2xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-all duration-300 hover:scale-[1.02];
-      }
-    </style>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — Synapse</title>
+<meta name="description" content="Your Synapse learning dashboard — progress, topics, and next steps.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
 </head>
-<body class="bg-gradient-soft text-[#1c1c0d]">
-<div class="relative flex size-full min-h-screen flex-col">
-<header class="bg-white/80 backdrop-blur-sm sticky top-0 z-50 border-b border-slate-100">
-<div class="container mx-auto px-6 lg:px-10">
-<div class="flex items-center justify-between h-20">
-<div class="flex items-center gap-3">
-<svg class="h-8 w-8 text-[var(--deep-blue)]" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.3"></path>
-<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
-<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
-</svg>
-<h1 class="text-2xl font-bold text-[var(--deep-blue)]">Synapse</h1>
-</div>
-<nav class="hidden md:flex items-center gap-8 text-slate-600">
-<a class="text-sm font-medium transition-colors" href="Welcome.html">Home</a>
-<a class="text-sm font-medium transition-colors nav-link-active" href="Dashboard.html">Dashboard</a>
-<a class="text-sm font-medium transition-colors" href="CoursePage.html">Courses</a>
-<a class="text-sm font-medium transition-colors" href="ChatScreen.html">Tutor</a>
-<a class="text-sm font-medium transition-colors" href="Progress.html">Knowledge Graph</a>
-<a class="text-sm font-medium transition-colors" href="Settings.html">Settings</a>
-</nav>
-<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-12 border-2 border-white shadow-md" style='background-image: url("https://placehold.co/100x100/0a2540/white?text=S");'></div>
-</div>
-</div>
-</header>
-<main class="flex-1">
-<div class="container mx-auto px-6 lg:px-10 py-12">
-<div class="max-w-5xl mx-auto">
-<div class="mb-10">
-<h2 class="text-4xl md:text-5xl font-bold text-[var(--deep-blue)]" id="greeting">Hello!</h2>
-<p class="text-lg text-gray-500 mt-2" id="subtitle">Loading your progress...</p>
+<body class="app-body">
+
+<div id="synapse-nav"></div>
+
+<div class="app-main">
+  <div id="synapse-header"></div>
+
+  <main class="app-content">
+
+    <!-- Greeting -->
+    <div class="reveal in" style="margin-bottom:24px">
+      <h1 class="t-heading-2" id="greeting">Good evening</h1>
+      <p id="readiness" style="font-size:14px;color:var(--text-muted);margin:6px 0 0">Loading your progress…</p>
+    </div>
+
+    <!-- Stat cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px">
+      <div class="card card-pad lift">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:var(--color-accent-green)"><i data-lucide="trophy" style="width:15px;height:15px;color:#fff"></i></span>
+          <span style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600">Mastered</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span id="stat-completed" style="font-size:28px;font-weight:700;letter-spacing:-0.8px">0</span>
+          <span style="font-size:13px;color:var(--text-caption)">topics</span>
+        </div>
+      </div>
+      <div class="card card-pad lift">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:var(--color-accent-sky)"><i data-lucide="zap" style="width:15px;height:15px;color:var(--color-accent-sky-deep)"></i></span>
+          <span style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600">In progress</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span id="stat-active" style="font-size:28px;font-weight:700;letter-spacing:-0.8px">0</span>
+          <span style="font-size:13px;color:var(--text-caption)">topics</span>
+        </div>
+      </div>
+      <div class="card card-pad lift">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:var(--color-accent-purple)"><i data-lucide="lock" style="width:15px;height:15px;color:var(--color-accent-purple-deep)"></i></span>
+          <span style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600">Locked</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span id="stat-locked" style="font-size:28px;font-weight:700;letter-spacing:-0.8px">0</span>
+          <span style="font-size:13px;color:var(--text-caption)">topics</span>
+        </div>
+      </div>
+      <div class="card card-pad lift">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:var(--color-accent-orange)"><i data-lucide="trending-up" style="width:15px;height:15px;color:#fff"></i></span>
+          <span style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600">Completion</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span id="stat-percent" style="font-size:28px;font-weight:700;letter-spacing:-0.8px;color:var(--color-primary)">0%</span>
+          <span style="font-size:13px;color:var(--text-caption)">overall</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="dash-cols" style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start">
+
+      <!-- Left column -->
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+
+        <!-- Knowledge graph preview -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-hairline)">
+            <div>
+              <div class="t-title" style="font-size:16px">Your knowledge graph</div>
+              <div style="font-size:13px;color:var(--text-muted)">Every topic you’re learning and how it connects.</div>
+            </div>
+            <a href="Progress.html" class="btn btn-utility" style="white-space:nowrap">Open graph <i data-lucide="arrow-right" style="width:14px;height:14px"></i></a>
+          </div>
+          <a href="Progress.html" style="display:block">
+            <svg id="mini-graph" style="width:100%;min-height:280px;display:block" preserveAspectRatio="xMidYMid meet" aria-label="Knowledge graph preview"></svg>
+          </a>
+        </div>
+
+        <!-- Topic mastery -->
+        <div class="card card-pad">
+          <div class="t-title" style="font-size:16px;margin-bottom:16px">Topic mastery</div>
+          <div id="mastery" style="display:flex;flex-direction:column;gap:14px">
+            <div class="skeleton" style="height:18px"></div>
+            <div class="skeleton" style="height:18px;width:80%"></div>
+            <div class="skeleton" style="height:18px;width:60%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right rail -->
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="card card-pad">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="icon-tile" style="width:34px;height:34px;border-radius:8px;background:var(--color-accent-pink)"><i data-lucide="flame" style="width:16px;height:16px;color:var(--color-accent-pink-deep)"></i></span>
+            <div>
+              <div id="focus-title" style="font-size:14px;font-weight:600">No active focus</div>
+              <div id="focus-sub" style="font-size:12px;color:var(--text-caption)">Add a learning path to begin</div>
+            </div>
+          </div>
+          <a id="focus-cta" href="CoursePage.html" class="btn btn-primary btn-block" style="margin-top:14px;font-size:14px;padding:7px 16px">Browse learning paths</a>
+        </div>
+
+        <div class="card card-pad">
+          <div style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600;margin-bottom:12px">Up next</div>
+          <div id="milestones" style="display:flex;flex-direction:column;gap:10px">
+            <div class="skeleton" style="height:52px"></div>
+            <div class="skeleton" style="height:52px"></div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;gap:10px;align-items:flex-start">
+          <i data-lucide="bell" style="width:15px;height:15px;color:var(--color-primary);margin-top:2px;flex-shrink:0"></i>
+          <div id="nudge" style="font-size:13px;line-height:1.45;color:var(--text-secondary)">Your tutor is ready whenever you are.</div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      @media (max-width: 1020px) { .dash-cols { grid-template-columns: 1fr !important; } }
+    </style>
+  </main>
 </div>
 
-<div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-<div class="stat-card text-center">
-<p class="text-3xl font-bold text-[var(--deep-blue)]" id="stat-percent">—</p>
-<p class="text-sm text-gray-500 mt-1">Complete</p>
-</div>
-<div class="stat-card text-center">
-<p class="text-3xl font-bold text-emerald-600" id="stat-completed">—</p>
-<p class="text-sm text-gray-500 mt-1">Topics Done</p>
-</div>
-<div class="stat-card text-center">
-<p class="text-3xl font-bold text-blue-600" id="stat-progress">—</p>
-<p class="text-sm text-gray-500 mt-1">In Progress</p>
-</div>
-<div class="stat-card text-center">
-<p class="text-3xl font-bold text-slate-400" id="stat-locked">—</p>
-<p class="text-sm text-gray-500 mt-1">Locked</p>
-</div>
-</div>
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  Synapse.renderNav('dashboard');
+  const NS = 'http://www.w3.org/2000/svg';
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-<div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-8 flex flex-col items-center justify-center text-center h-full">
-<h3 class="text-xl font-bold text-[var(--deep-blue)] mb-4">Your Knowledge Map</h3>
-<div class="relative size-48">
-<svg class="size-full -rotate-90" viewBox="0 0 36 36">
-<path class="text-gray-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
-<path id="progress-ring" class="text-[var(--deep-blue)] progress-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="0, 100" stroke-linecap="round" stroke-width="3"></path>
-</svg>
-<div class="absolute inset-0 flex flex-col items-center justify-center">
-<span class="text-4xl font-bold text-[var(--deep-blue)]" id="ring-percent">0%</span>
-<span class="text-sm text-gray-500">Complete</span>
-</div>
-</div>
-<p class="text-sm text-gray-500 mt-4" id="current-topic"></p>
-</div>
-<div class="space-y-4">
-<button class="btn btn-primary w-full" onclick="window.location.href='ChatScreen.html'">
-<span class="material-symbols-outlined mr-2">smart_toy</span>
-Ask AI Tutor
-</button>
-<button class="btn btn-secondary w-full" onclick="window.location.href='CoursePage.html'">
-<span class="material-symbols-outlined mr-2">play_arrow</span>
-Continue Lesson
-</button>
-<button class="btn btn-secondary w-full" onclick="window.location.href='Progress.html'">
-<span class="material-symbols-outlined mr-2">trending_up</span>
-View Knowledge Graph
-</button>
-</div>
-</div>
-</div>
-</div>
-</main>
-</div>
-<script>
-    async function loadDashboard() {
-        const name = Synapse.getUserName();
-        document.getElementById('greeting').textContent = `Hello, ${name}!`;
+  const h = new Date().getHours();
+  const daypart = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+  document.getElementById('greeting').textContent = `Good ${daypart}, ${Synapse.getUserName()}`;
 
-        try {
-            const stats = await Synapse.fetchJSON('/progress/stats');
-            document.getElementById('stat-percent').textContent = stats.percent + '%';
-            document.getElementById('stat-completed').textContent = stats.completed;
-            document.getElementById('stat-progress').textContent = stats.in_progress;
-            document.getElementById('stat-locked').textContent = stats.locked;
-            document.getElementById('ring-percent').textContent = stats.percent + '%';
-            document.getElementById('progress-ring').setAttribute('stroke-dasharray', `${stats.percent}, 100`);
+  const COLORS = {
+    completed: 'var(--color-accent-green)',
+    'in-progress': 'var(--color-primary)',
+    locked: 'var(--color-ink-faint)',
+  };
+  const HEX = { completed: '#1aae39', 'in-progress': '#0075de', locked: '#a39e98' };
 
-            if (stats.current_topics.length > 0) {
-                document.getElementById('subtitle').textContent =
-                    `You're working on ${stats.current_topics.join(', ')}. Keep going!`;
-                document.getElementById('current-topic').textContent =
-                    `Current focus: ${stats.current_topics.join(', ')}`;
-            } else if (stats.percent === 100) {
-                document.getElementById('subtitle').textContent = 'Amazing — you\'ve completed every topic!';
-                document.getElementById('current-topic').textContent = 'All topics completed';
-            } else {
-                document.getElementById('subtitle').textContent = 'Pick a topic from your knowledge graph to continue.';
-                document.getElementById('current-topic').textContent = 'No active topics';
-            }
-        } catch (error) {
-            if (error.message !== 'Unauthorized') {
-                document.getElementById('subtitle').textContent = 'Could not load progress. Is the server running?';
-                Synapse.showToast('Start the server: uvicorn main:app --reload', 'error');
-            }
-        }
+  function layout(data, W, H) {
+    const level = {}, entries = Object.keys(data);
+    const depth = (id, seen) => {
+      if (level[id] != null) return level[id];
+      if (seen.has(id)) return 0; seen.add(id);
+      const deps = (data[id].dependencies || []).filter(d => data[d]);
+      const d = deps.length ? 1 + Math.max(...deps.map(x => depth(x, seen))) : 0;
+      level[id] = d; return d;
+    };
+    entries.forEach(id => depth(id, new Set()));
+    const byLevel = {}; entries.forEach(id => { (byLevel[level[id]] = byLevel[level[id]] || []).push(id); });
+    const levels = Object.keys(byLevel).map(Number).sort((a, b) => a - b);
+    const padX = 70, padY = 46, colGap = levels.length > 1 ? (W - padX * 2) / (levels.length - 1) : 0;
+    const pos = {};
+    levels.forEach((lv, ci) => {
+      const col = byLevel[lv], rowGap = col.length > 1 ? (H - padY * 2) / (col.length - 1) : 0;
+      col.forEach((id, ri) => { pos[id] = { x: levels.length > 1 ? padX + ci * colGap : W / 2, y: col.length > 1 ? padY + ri * rowGap : H / 2 }; });
+    });
+    return pos;
+  }
+
+  function renderMiniGraph(data) {
+    const svg = document.getElementById('mini-graph');
+    const W = 800, H = 320;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+    const keys = Object.keys(data);
+    if (!keys.length) {
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', W / 2); t.setAttribute('y', H / 2); t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('fill', '#a39e98'); t.setAttribute('font-family', 'Inter'); t.setAttribute('font-size', '14');
+      t.textContent = 'No topics yet — add a learning path to see your graph';
+      svg.appendChild(t); return;
     }
-    Synapse.setupMobileNav('Dashboard.html');
-    loadDashboard();
+    const pos = layout(data, W, H);
+    Object.entries(data).forEach(([id, info]) => (info.dependencies || []).forEach(dep => {
+      if (!pos[dep] || !pos[id]) return;
+      const a = pos[dep], b = pos[id];
+      const done = data[dep].status === 'completed';
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', a.x); line.setAttribute('y1', a.y); line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+      line.setAttribute('stroke', done ? HEX.completed : '#e6e6e6');
+      line.setAttribute('stroke-width', '1.5');
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (done && !Synapse.REDUCED) {
+        line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
+        line.style.transition = 'stroke-dashoffset 1s var(--ease-out)';
+        requestAnimationFrame(() => setTimeout(() => line.style.strokeDashoffset = 0, 60));
+      } else if (!done) {
+        line.setAttribute('stroke-dasharray', '4 4');
+      }
+      svg.appendChild(line);
+    }));
+    let i = 0;
+    Object.entries(data).forEach(([id, info]) => {
+      const p = pos[id]; if (!p) return;
+      const c = HEX[info.status] || HEX.locked;
+      const g = document.createElementNS(NS, 'g');
+      if (!Synapse.REDUCED) { g.style.opacity = 0; g.style.transition = 'opacity .45s var(--ease-out)'; }
+      if (info.status === 'in-progress') {
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('cx', p.x); halo.setAttribute('cy', p.y); halo.setAttribute('r', 9); halo.setAttribute('fill', c);
+        halo.style.transformOrigin = `${p.x}px ${p.y}px`;
+        if (!Synapse.REDUCED) halo.style.animation = 'nodePulse 2.4s ease-out infinite';
+        halo.style.opacity = 0.45;
+        g.appendChild(halo);
+      }
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); dot.setAttribute('r', info.status === 'locked' ? 5 : 7);
+      dot.setAttribute('fill', c);
+      g.appendChild(dot);
+      const label = document.createElementNS(NS, 'text');
+      label.setAttribute('x', p.x); label.setAttribute('y', p.y - 15); label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('fill', info.status === 'locked' ? '#a39e98' : '#31302e');
+      label.setAttribute('font-family', 'Inter'); label.setAttribute('font-size', '12'); label.setAttribute('font-weight', '500');
+      label.textContent = id.length > 18 ? id.slice(0, 16) + '…' : id;
+      g.appendChild(label);
+      svg.appendChild(g);
+      if (!Synapse.REDUCED) setTimeout(() => g.style.opacity = 1, 120 + i * 60); i++;
+    });
+  }
+
+  function renderMastery(data) {
+    const el = document.getElementById('mastery');
+    const entries = Object.entries(data);
+    if (!entries.length) {
+      el.innerHTML = '<p style="font-size:14px;color:var(--text-muted);margin:0">No topics yet. <a href="CoursePage.html">Add a learning path</a> to get started.</p>';
+      return;
+    }
+    el.innerHTML = entries.map(([name, info]) => {
+      const pct = info.status === 'completed' ? 100 : info.status === 'in-progress' ? 55 : 0;
+      const color = COLORS[info.status] || COLORS.locked;
+      const tag = info.status === 'completed' ? 'Mastered' : info.status === 'in-progress' ? 'Active' : 'Locked';
+      return `<div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:5px;gap:10px">
+          <span style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Synapse.escapeHtml(name)}</span>
+          <span style="color:var(--text-caption);font-size:12px;flex-shrink:0">${tag} · ${pct}%</span>
+        </div>
+        <div style="height:5px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden">
+          <div class="syn-progress now" style="height:100%;width:${pct}%;background:${color};border-radius:3px"></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderFocus(data) {
+    const active = Object.keys(data).filter(k => data[k].status === 'in-progress');
+    if (active.length) {
+      document.getElementById('focus-title').textContent = active[0];
+      document.getElementById('focus-sub').textContent = active.length > 1 ? `${active.length} active pathways` : 'Active pathway';
+      const cta = document.getElementById('focus-cta');
+      cta.href = 'ChatScreen.html?topic=' + encodeURIComponent(active[0]);
+      cta.textContent = 'Continue with tutor';
+      document.getElementById('nudge').textContent = `Keep momentum on “${active[0]}” — a short session today beats a long one next week.`;
+    }
+  }
+
+  function renderMilestones(data) {
+    const el = document.getElementById('milestones');
+    const inProg = Object.keys(data).filter(k => data[k].status === 'in-progress');
+    const locked = Object.keys(data).filter(k => data[k].status === 'locked');
+    const items = [
+      ...inProg.slice(0, 2).map(n => ({ name: n, tag: 'IN PROGRESS', color: 'var(--color-primary)', locked: false })),
+      ...locked.slice(0, 2).map(n => ({ name: n, tag: 'LOCKED', color: 'var(--color-ink-faint)', locked: true })),
+    ];
+    if (!items.length) {
+      el.innerHTML = '<p style="font-size:13px;color:var(--text-muted);margin:0">All caught up. <a href="CoursePage.html">Add more paths</a> to keep going.</p>';
+      return;
+    }
+    el.innerHTML = items.map(m => `
+      <a href="${m.locked ? 'Progress.html' : 'ChatScreen.html?topic=' + encodeURIComponent(m.name)}" class="lift" style="display:block;padding:10px 12px;border:1px solid var(--border-hairline);border-radius:8px;background:var(--surface-card);${m.locked ? 'opacity:.65' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span style="font-size:13.5px;font-weight:500;color:var(--text-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Synapse.escapeHtml(m.name)}</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--text-caption);flex-shrink:0">
+            <span style="width:6px;height:6px;border-radius:99px;background:${m.color}"></span>${m.tag}
+          </span>
+        </div>
+      </a>`).join('');
+  }
+
+  async function load() {
+    try {
+      const [stats, progress] = await Promise.all([
+        Synapse.fetchJSON('/progress/stats'),
+        Synapse.fetchJSON('/progress'),
+      ]);
+      Synapse.countUp(document.getElementById('stat-completed'), stats.completed || 0, 1100);
+      Synapse.countUp(document.getElementById('stat-active'), stats.in_progress || 0, 1100);
+      Synapse.countUp(document.getElementById('stat-locked'), stats.locked || 0, 1100);
+      Synapse.countUp(document.getElementById('stat-percent'), stats.percent || 0, 1300, v => Math.round(v) + '%');
+      document.getElementById('readiness').textContent =
+        (stats.total || 0) === 0
+          ? 'Your graph is empty — plant your first learning path to begin.'
+          : `${stats.completed || 0} of ${stats.total || 0} topics mastered · ${stats.percent || 0}% of your graph complete.`;
+      renderMiniGraph(progress || {});
+      renderMastery(progress || {});
+      renderFocus(progress || {});
+      renderMilestones(progress || {});
+      Synapse.refreshIcons();
+    } catch (e) { /* fetchJSON redirects on 401 */ }
+  }
+
+  load();
+  Synapse.initMotion();
+});
 </script>
 </body>
 </html>

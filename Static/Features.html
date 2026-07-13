@@ -1,101 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Synapse - Features</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<style type="text/tailwindcss">
-    :root {
-      --deep-blue: #0A0A2A;
-      --soft-gradient-start: #1a1a3a;
-      --soft-gradient-end: #0a0a2a;
-    }
-    body {
-      font-family: 'Spline Sans', sans-serif;
-    }
-    .hero-bg {
-      background: radial-gradient(ellipse at center, var(--soft-gradient-start), var(--soft-gradient-end));
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-bg::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background:
-        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0),
-        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0);
-      background-size: 50px 50px;
-      animation: move-grid 20s linear infinite;
-      z-index: 0;
-    }
-    @keyframes move-grid {
-      0% { background-position: 0 0; }
-      100% { background-position: 50px 50px; }
-    }
-    @keyframes fade-in-down {
-      0% {
-        opacity: 0;
-        transform: translateY(-20px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-fade-in-down {
-      animation: fade-in-down 0.8s ease-out forwards;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features — Synapse</title>
+<meta name="description" content="What's inside Synapse: an adaptive AI tutor, a living knowledge graph, dependency unlocking, and remembered sessions.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
 </head>
-<body class="bg-white text-gray-800">
-<div class="relative min-h-screen flex flex-col">
-<header class="absolute top-0 left-0 right-0 z-20 px-10 py-5">
-<div class="container mx-auto flex items-center justify-between">
-<div class="flex items-center gap-3 text-white">
-<svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.3"></path>
-<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
-<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
-</svg>
-<h2 class="text-2xl font-bold tracking-tight">Synapse</h2>
-</div>
-<div class="hidden md:flex items-center gap-8">
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Welcome.html">Home</a>
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="About.html">About</a>
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Features.html">Features</a>
-<a class="bg-white text-[var(--deep-blue)] font-bold py-2 px-6 rounded-full shadow-lg btn-hover-effect" href="Dashboard.html">
-            Start Learning
-        </a>
-</div>
-</div>
-</header>
-<main class="flex-grow flex items-center justify-center hero-bg">
-<div class="relative z-10 text-center px-4 py-32">
-<div class="max-w-3xl mx-auto">
-<h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6 animate-fade-in-down">
-            Our Features
-        </h1>
-<ul class="text-lg md:text-2xl text-gray-300 mb-10 list-disc list-inside">
-<li>AI-Powered Personalized Learning</li>
-<li>Interactive Knowledge Map</li>
-<li>Real-time AI Tutor Chat</li>
-<li>Progress Tracking & Analytics</li>
-<li>Adaptive Quizzes & Exercises</li>
-</ul>
-<a href="Welcome.html" class="bg-white text-[var(--deep-blue)] font-bold py-4 px-10 rounded-full text-lg shadow-2xl btn-hover-effect">
-            Go Back
-        </a>
-</div>
-</div>
+<body>
+
+<nav class="site-nav" aria-label="Primary">
+  <a href="Welcome.html" class="brand" id="brand-slot">Synapse</a>
+  <div class="links">
+    <a href="Features.html" style="font-weight:600">Features</a>
+    <a href="About.html">About</a>
+  </div>
+  <a href="Login.html" class="login-link">Log in</a>
+  <a href="Login.html" class="btn btn-utility">Get Synapse free</a>
+</nav>
+
+<main>
+  <section class="section" style="padding:88px 24px 40px">
+    <div class="section-inner">
+      <div class="reveal" style="max-width:720px">
+        <div class="eyebrow">What’s inside</div>
+        <h1 class="t-heading-1">A tool that thinks in connections</h1>
+        <p style="font-size:17px;line-height:1.55;color:var(--text-muted);margin:16px 0 0;max-width:560px">
+          Four capabilities, one calm workspace — built to compound your understanding, week after week.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding:24px 24px 72px">
+    <div class="section-inner" id="feature-rows"></div>
+  </section>
+
+  <!-- CTA band -->
+  <section style="background:var(--color-secondary);color:#fff;padding:88px 24px;text-align:center;position:relative;overflow:hidden">
+    <span class="syn-star" style="position:absolute;top:20%;left:14%;width:5px;height:5px;border-radius:99px;background:#fff"></span>
+    <span class="syn-star" style="position:absolute;top:30%;left:82%;width:4px;height:4px;border-radius:99px;background:#fff;animation-delay:900ms"></span>
+    <span class="syn-star" style="position:absolute;top:70%;left:10%;width:4px;height:4px;border-radius:99px;background:#fff;animation-delay:1500ms"></span>
+    <span class="syn-star" style="position:absolute;top:74%;left:88%;width:6px;height:6px;border-radius:99px;background:#fff;animation-delay:400ms"></span>
+    <div class="reveal" style="max-width:640px;margin:0 auto;position:relative">
+      <h2 class="t-heading-1" style="color:#fff">Ready to start?</h2>
+      <p style="font-size:17px;line-height:1.5;color:rgba(255,255,255,0.75);margin:16px auto 0;max-width:460px">
+        Create a free account and plant your first learning path in under a minute.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap">
+        <a href="Login.html" class="btn btn-primary syn-cta syn-pulse">Get started <span class="cta-arrow"><i data-lucide="arrow-right" style="width:16px;height:16px"></i></span></a>
+        <a href="About.html" class="btn btn-secondary syn-cta">Why Synapse</a>
+      </div>
+    </div>
+  </section>
 </main>
-</div>
+
+<footer class="site-footer">
+  <div class="fine" style="margin-top:0;padding-top:0;border-top:none">
+    <span>© 2026 Synapse Learning Systems.</span>
+    <a href="Welcome.html">← Home</a>
+  </div>
+</footer>
+
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('brand-slot').innerHTML = Synapse.logoMark(24) + ' Synapse';
+
+  const rows = [
+    {
+      eyebrow: 'THE TUTOR', title: 'A patient mind, on demand',
+      body: 'An adaptive AI tutor that teaches step by step, answers in your language, and never makes you feel behind. Ask anything, any time.',
+      icon: 'sparkles', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', band: 'var(--color-accent-purple)',
+    },
+    {
+      eyebrow: 'THE GRAPH', title: 'Progress you can see thinking',
+      body: 'Every topic is a node in a living knowledge graph. Watch edges draw themselves and nodes light up as understanding compounds.',
+      icon: 'git-fork', bg: 'var(--color-accent-teal)', fg: '#fff', band: 'var(--color-accent-teal)',
+    },
+    {
+      eyebrow: 'DEPENDENCY UNLOCKING', title: 'Always know your next move',
+      body: 'Prerequisites gate what comes next, so the graph surfaces exactly one right thing to learn — no overwhelm, no guesswork.',
+      icon: 'lock-open', bg: 'var(--color-accent-green)', fg: '#fff', band: 'var(--color-accent-green)',
+    },
+    {
+      eyebrow: 'SESSIONS', title: 'Every conversation, remembered',
+      body: 'Pick up any past session exactly where you left it. Your whole learning history stays wired and reviewable.',
+      icon: 'history', bg: 'var(--color-accent-orange)', fg: '#fff', band: 'var(--color-accent-orange)',
+    },
+  ];
+
+  document.getElementById('feature-rows').innerHTML = rows.map((f, i) => {
+    const flip = i % 2 === 1;
+    const text = `
+      <div>
+        <div class="eyebrow">${f.eyebrow}</div>
+        <h2 class="t-heading-2">${f.title}</h2>
+        <p style="font-size:16px;line-height:1.55;color:var(--text-muted);margin:14px 0 0;text-wrap:pretty">${f.body}</p>
+        <div style="margin-top:22px">
+          <a href="Login.html" class="btn btn-utility">Try it free <i data-lucide="arrow-right" style="width:15px;height:15px"></i></a>
+        </div>
+      </div>`;
+    const visual = `
+      <div class="mock" style="min-height:240px;display:flex;flex-direction:column">
+        <div style="height:8px;background:${f.band}"></div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px">
+          <span class="icon-tile syn-float" style="width:88px;height:88px;border-radius:24px;background:${f.bg}">
+            <i data-lucide="${f.icon}" style="width:40px;height:40px;color:${f.fg}"></i>
+          </span>
+        </div>
+      </div>`;
+    return `<div class="feature-row">
+      <div class="reveal">${flip ? text : visual}</div>
+      <div class="reveal" style="transition-delay:120ms">${flip ? visual : text}</div>
+    </div>`;
+  }).join('');
+
+  Synapse.initMotion();
+});
+</script>
 </body>
 </html>

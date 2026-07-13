@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics — Synapse</title>
+<meta name="description" content="Your learning analytics — streaks, trends, strong and weak topics, and recommendations.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
+</head>
+<body class="app-body">
+
+<div id="synapse-nav"></div>
+<div class="app-main">
+  <div id="synapse-header"></div>
+  <main class="app-content" style="max-width:1000px">
+
+    <div class="reveal in" style="margin-bottom:20px">
+      <h1 class="t-heading-2">Learning analytics</h1>
+      <p style="font-size:14px;color:var(--text-muted);margin:6px 0 0">Your study patterns, strengths, and what to revise next.</p>
+    </div>
+
+    <!-- Stat tiles -->
+    <div id="stat-tiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px">
+      <div class="skeleton" style="height:92px"></div><div class="skeleton" style="height:92px"></div>
+      <div class="skeleton" style="height:92px"></div><div class="skeleton" style="height:92px"></div>
+    </div>
+
+    <!-- Activity chart -->
+    <div class="card card-pad reveal in" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <h2 class="t-title" style="font-size:16px">Study activity</h2>
+        <div class="seg" id="metric-seg">
+          <button data-metric="study_time" class="on">Minutes</button>
+          <button data-metric="question_asked">Questions</button>
+          <button data-metric="quiz_completed">Quizzes</button>
+        </div>
+      </div>
+      <div id="activity-chart" style="min-height:180px"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px" class="analytics-cols">
+      <!-- Strong/weak -->
+      <div class="card card-pad reveal in">
+        <h2 class="t-title" style="font-size:16px;margin-bottom:14px">Topic performance</h2>
+        <div id="topic-perf"></div>
+      </div>
+      <!-- Recommendations -->
+      <div class="card card-pad reveal in">
+        <h2 class="t-title" style="font-size:16px;margin-bottom:14px">Recommended for you</h2>
+        <div id="recos" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- Consistency heatmap -->
+    <div class="card card-pad reveal in">
+      <h2 class="t-title" style="font-size:16px;margin-bottom:14px">Study consistency · last 30 days</h2>
+      <div id="heatmap"></div>
+    </div>
+
+    <style>@media (max-width:760px){ .analytics-cols { grid-template-columns:1fr !important; } }</style>
+  </main>
+</div>
+
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  Synapse.renderNav('analytics');
+  let data = null, metric = 'study_time';
+
+  function tile(icon, bg, fg, label, value, sub) {
+    return `<div class="card card-pad lift">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:${bg}"><i data-lucide="${icon}" style="width:15px;height:15px;color:${fg}"></i></span>
+        <span style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600">${label}</span>
+      </div>
+      <div style="font-size:26px;font-weight:700;letter-spacing:-0.6px">${value}</div>
+      <div style="font-size:12px;color:var(--text-muted)">${sub}</div>
+    </div>`;
+  }
+
+  function renderTiles() {
+    const t = data.totals;
+    document.getElementById('stat-tiles').innerHTML =
+      tile('flame', 'var(--color-accent-pink)', 'var(--color-accent-pink-deep)', 'Streak', data.streak + (data.streak === 1 ? ' day' : ' days'), 'Keep it going') +
+      tile('clock', 'var(--color-accent-sky)', 'var(--color-accent-sky-deep)', 'Study time', t.study_minutes + ' min', 'All time') +
+      tile('message-circle', 'var(--color-accent-purple)', 'var(--color-accent-purple-deep)', 'Questions', t.questions_asked, 'Asked') +
+      tile('list-checks', 'var(--color-accent-green)', '#fff', 'Quizzes', t.quizzes_taken, 'Completed');
+    Synapse.refreshIcons();
+  }
+
+  const METRIC_META = {
+    study_time: { label: 'Study time', unit: 'min', fmt: v => `${v} min` },
+    question_asked: { label: 'Questions', unit: '', fmt: v => `${v} question${v === 1 ? '' : 's'}` },
+    quiz_completed: { label: 'Quizzes', unit: '', fmt: v => `${v} quiz${v === 1 ? '' : 'zes'}` },
+  };
+
+  function renderChart() {
+    const el = document.getElementById('activity-chart');
+    const meta = METRIC_META[metric] || METRIC_META.study_time;
+    const series = data.daily.map(d => ({ day: d.day, val: d[metric] || 0 }));
+    const max = Math.max(1, ...series.map(s => s.val));
+    const W = 920, H = 180, pad = 24;
+    const bw = (W - pad * 2) / series.length;
+    let bars = '';
+    series.forEach((s, i) => {
+      const h = (s.val / max) * (H - pad * 2);
+      const x = pad + i * bw;
+      const y = H - pad - h;
+      const isToday = i === series.length - 1;
+      // Full-height invisible hit area so even zero/short bars are hoverable
+      bars += `<rect class="bar-hit" x="${x}" y="${pad}" width="${bw}" height="${H - pad * 2}" fill="transparent" data-i="${i}"></rect>`;
+      bars += `<rect class="bar-fill" data-i="${i}" x="${x + bw * 0.15}" y="${y}" width="${bw * 0.7}" height="${Math.max(1, h)}" rx="2" fill="${isToday ? 'var(--color-primary)' : '#cfe3f7'}" style="transition:fill 120ms ease"></rect>`;
+    });
+    const labels = [0, Math.floor(series.length / 2), series.length - 1].map(i => {
+      const d = new Date(series[i].day + 'T00:00:00');
+      const x = pad + i * bw + bw / 2;
+      return `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-caption)" font-family="Inter">${d.getMonth() + 1}/${d.getDate()}</text>`;
+    }).join('');
+    el.style.position = 'relative';
+    el.innerHTML = `<svg id="act-svg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Daily ${meta.label}">
+      <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="var(--border-hairline)"/>
+      ${bars}${labels}</svg>
+      <div id="chart-tip" role="tooltip" style="position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity 120ms ease;background:var(--color-ink-solid);color:#fff;font-size:12px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap;box-shadow:var(--shadow-2);z-index:5"></div>`;
+
+    const svg = document.getElementById('act-svg');
+    const tip = document.getElementById('chart-tip');
+    const fmtDate = iso => { const d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); };
+
+    function showTip(i, clientX) {
+      const s = series[i];
+      tip.innerHTML = `<span style="opacity:.7">${fmtDate(s.day)}</span> · ${meta.fmt(Math.round(s.val * 100) / 100)}`;
+      // position relative to the chart container using the bar's on-screen center
+      const rect = el.getBoundingClientRect();
+      const barCenter = ((pad + i * bw + bw / 2) / W) * rect.width;
+      tip.style.left = barCenter + 'px';
+      tip.style.top = '18px';
+      tip.style.opacity = '1';
+      // highlight the hovered bar
+      svg.querySelectorAll('.bar-fill').forEach(b => {
+        if (b.dataset.i === String(i)) b.setAttribute('fill', 'var(--color-primary)');
+        else b.setAttribute('fill', b.dataset.i === String(series.length - 1) ? 'var(--color-primary)' : '#cfe3f7');
+      });
+    }
+    function hideTip() {
+      tip.style.opacity = '0';
+      svg.querySelectorAll('.bar-fill').forEach(b => b.setAttribute('fill', b.dataset.i === String(series.length - 1) ? 'var(--color-primary)' : '#cfe3f7'));
+    }
+    svg.querySelectorAll('.bar-hit').forEach(hit => {
+      hit.addEventListener('mouseenter', e => showTip(+hit.dataset.i, e.clientX));
+      hit.addEventListener('mousemove', e => showTip(+hit.dataset.i, e.clientX));
+    });
+    svg.addEventListener('mouseleave', hideTip);
+  }
+
+  function renderTopics() {
+    const el = document.getElementById('topic-perf');
+    const perf = data.quiz_performance || [];
+    if (!perf.length) {
+      el.innerHTML = '<p style="font-size:13.5px;color:var(--text-muted);margin:0">Take a few quizzes to see which topics are your strongest and weakest.</p>';
+      return;
+    }
+    const sorted = perf.slice().sort((a, b) => b.avg_ratio - a.avg_ratio);
+    el.innerHTML = sorted.map(t => {
+      const pct = Math.round(t.avg_ratio * 100);
+      const color = pct >= 75 ? 'var(--color-accent-green)' : pct >= 60 ? 'var(--color-accent-sky)' : 'var(--color-accent-orange)';
+      return `<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:10px">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Synapse.escapeHtml(t.title)}</span>
+          <span style="color:var(--text-caption);flex-shrink:0">${pct}%</span>
+        </div>
+        <div style="height:6px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden"><div style="height:100%;width:${pct}%;background:${color};border-radius:3px"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderRecos() {
+    document.getElementById('recos').innerHTML = data.recommendations.map(r => `
+      <div style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text-secondary);line-height:1.5">
+        <i data-lucide="lightbulb" style="width:15px;height:15px;color:var(--color-accent-orange);margin-top:2px;flex-shrink:0"></i>
+        <span>${Synapse.escapeHtml(r)}</span>
+      </div>`).join('');
+    Synapse.refreshIcons();
+  }
+
+  function renderHeatmap() {
+    const el = document.getElementById('heatmap');
+    const map = {};
+    data.daily.forEach(d => {
+      const total = (d.study_time || 0) + d.question_asked + d.quiz_completed + d.card_reviewed;
+      map[d.day] = total;
+    });
+    const max = Math.max(1, ...Object.values(map));
+    let cells = '';
+    data.daily.forEach(d => {
+      const v = map[d.day] || 0;
+      const intensity = v === 0 ? 0 : 0.25 + (v / max) * 0.75;
+      const bg = v === 0 ? 'var(--color-canvas-soft)' : `rgba(0,117,222,${intensity.toFixed(2)})`;
+      const dt = new Date(d.day + 'T00:00:00');
+      cells += `<div title="${d.day}: ${v} activities" style="aspect-ratio:1;border-radius:4px;background:${bg};border:1px solid var(--border-hairline)"></div>`;
+    });
+    el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(15,1fr);gap:5px">${cells}</div>
+      <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:10px;font-size:11px;color:var(--text-caption)">
+        Less <span style="width:11px;height:11px;border-radius:3px;background:var(--color-canvas-soft);border:1px solid var(--border-hairline)"></span>
+        <span style="width:11px;height:11px;border-radius:3px;background:rgba(0,117,222,0.4)"></span>
+        <span style="width:11px;height:11px;border-radius:3px;background:rgba(0,117,222,0.7)"></span>
+        <span style="width:11px;height:11px;border-radius:3px;background:rgba(0,117,222,1)"></span> More
+      </div>`;
+  }
+
+  document.querySelectorAll('[data-metric]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-metric]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); metric = b.dataset.metric; renderChart();
+  }));
+
+  async function load() {
+    try {
+      data = await Synapse.fetchJSON('/study/analytics/summary');
+      renderTiles(); renderChart(); renderTopics(); renderRecos(); renderHeatmap();
+    } catch (e) {
+      document.getElementById('stat-tiles').innerHTML = '<div class="card card-pad" style="grid-column:1/-1;text-align:center;color:var(--text-muted)">Could not load analytics.</div>';
+    }
+  }
+
+  load();
+  Synapse.trackStudyTime();
+  Synapse.initMotion();
+});
+</script>
+</body>
+</html>

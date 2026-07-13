@@ -1,201 +1,201 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<title>Synapse - Courses</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script src="js/common.js?v=2"></script>
-<style type="text/tailwindcss">
-      :root {
-        --primary-color: #0d3b66;
-        --accent-color: #3b82f6;
-      }
-      body { font-family: "Spline Sans", sans-serif; }
-      .gradient-bg {
-        background-image: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
-      }
-      .nav-link {
-        @apply text-sm font-medium text-slate-600 hover:text-[var(--accent-color)] transition-colors;
-      }
-      .nav-link-active {
-        @apply text-[var(--accent-color)] font-semibold border-b-2 border-[var(--accent-color)] pb-1;
-      }
-      .topic-card {
-        @apply flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-lg hover:border-blue-100 transition-all duration-300 hover:-translate-y-1 cursor-pointer;
-      }
-      .badge-completed { @apply bg-emerald-100 text-emerald-700; }
-      .badge-progress { @apply bg-blue-100 text-blue-700; }
-      .badge-locked { @apply bg-slate-100 text-slate-500; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Paths — Synapse</title>
+<meta name="description" content="Pick a learning path, learn with your AI tutor, and unlock the next step.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
 </head>
-<body class="bg-slate-50 text-slate-900">
-<div class="relative flex min-h-screen flex-col">
-<header class="flex items-center justify-between border-b border-slate-200 bg-white/80 backdrop-blur-sm sticky top-0 z-40 px-6 md:px-10 py-4 shadow-sm">
-<div class="flex items-center gap-8">
-<div class="flex items-center gap-3 text-2xl font-bold text-[var(--primary-color)]">
-<svg class="h-8 w-8" fill="none" viewBox="0 0 48 48"><path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4Z" fill="currentColor" opacity="0.3"/><path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"/></svg>
-<h1 class="tracking-tighter">Synapse</h1>
+<body class="app-body">
+
+<div id="synapse-nav"></div>
+
+<div class="app-main">
+  <div id="synapse-header"></div>
+
+  <main class="app-content">
+
+    <div class="reveal in" style="margin-bottom:24px">
+      <h1 class="t-heading-2">Learning paths</h1>
+      <p style="font-size:14px;color:var(--text-muted);margin:6px 0 0">Pick a path, learn with your tutor, unlock the next step.</p>
+    </div>
+
+    <div class="course-cols" style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start">
+
+      <!-- Left: my pathways + catalog -->
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+            <h2 class="t-title" style="font-size:16px">Your pathways</h2>
+            <a href="Progress.html" style="font-size:13px">View graph →</a>
+          </div>
+          <div id="mine" style="display:flex;flex-direction:column;gap:12px">
+            <div class="skeleton" style="height:104px"></div>
+            <div class="skeleton" style="height:104px"></div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="t-title" style="font-size:16px;margin-bottom:4px">Add a pathway</h2>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px">Curated starting points — add one to begin.</p>
+          <div id="catalog" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px"></div>
+        </div>
+      </div>
+
+      <!-- Right rail -->
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="card card-pad">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <i data-lucide="crosshair" style="width:15px;height:15px;color:var(--color-primary)"></i>
+            <span style="font-size:12px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px;font-weight:600">Active focus</span>
+          </div>
+          <div id="focus" style="border:1px solid var(--border-hairline);border-radius:8px;background:var(--color-canvas-soft);min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-size:14px;color:var(--text-muted)">
+            Nothing active yet
+          </div>
+          <p id="focus-note" style="font-size:13px;color:var(--text-muted);margin:12px 0 0;line-height:1.45">Add a pathway and start a session to activate a focus area.</p>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <i data-lucide="wand-sparkles" style="width:15px;height:15px;color:var(--color-primary)"></i>
+            <span class="t-title" style="font-size:15px">Learn something else</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;line-height:1.45">Name any topic and Synapse builds a pathway for it.</p>
+          <form id="custom-form" style="display:flex;flex-direction:column;gap:10px">
+            <input id="custom-input" class="input" placeholder="e.g. Quantum Computing" maxlength="100">
+            <button type="submit" class="btn btn-primary btn-block" style="font-size:14px;padding:7px 16px">
+              <i data-lucide="plus" style="width:15px;height:15px"></i> Create pathway
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      @media (max-width: 1020px) { .course-cols { grid-template-columns: 1fr !important; } }
+    </style>
+  </main>
 </div>
-<nav class="hidden md:flex items-center gap-8 text-slate-700">
-<a class="nav-link" href="Welcome.html">Home</a>
-<a class="nav-link" href="Dashboard.html">Dashboard</a>
-<a class="nav-link nav-link-active" href="CoursePage.html">Courses</a>
-<a class="nav-link" href="ChatScreen.html">Tutor</a>
-<a class="nav-link" href="Progress.html">Knowledge Graph</a>
-<a class="nav-link" href="Settings.html">Settings</a>
-</nav>
-</div>
-<div class="flex items-center gap-3">
-<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-white shadow-md" style='background-image: url("https://placehold.co/100x100/0d3b66/white?text=S");'></div>
-</div>
-</header>
 
-<main class="px-6 lg:px-16 py-10 flex-1">
-<div class="max-w-7xl mx-auto">
-<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
-<div>
-<h2 class="text-3xl font-bold text-slate-800">Your Learning Journey</h2>
-<p class="text-slate-500 mt-1" id="course-subtitle">Loading topics from your knowledge graph...</p>
-</div>
-<div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-<div class="relative w-full sm:w-72">
-<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
-<input id="search-input" class="form-input w-full rounded-full border-slate-300 bg-white h-12 pl-12 pr-4 focus:ring-2 focus:ring-[var(--accent-color)]" placeholder="Filter topics..." />
-</div>
-<button id="add-course-btn" class="flex items-center justify-center gap-2 h-12 px-6 rounded-full font-medium text-white bg-[var(--accent-color)] hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
-<span class="material-symbols-outlined text-lg">add</span> Add Course
-</button>
-</div>
-</div>
-<div id="topics-grid" class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6"></div>
-<div id="empty-state" class="hidden text-center py-16 text-slate-500">
-<span class="material-symbols-outlined text-5xl mb-3">search_off</span>
-<p>No topics match your search.</p>
-</div>
-</div>
-</main>
-</div>
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  Synapse.renderNav('courses');
 
-<script>
-    Synapse.setupMobileNav('CoursePage.html');
+  const CATALOG = [
+    { name: 'Programming Fundamentals', icon: 'code', bg: 'var(--color-accent-sky)', fg: 'var(--color-accent-sky-deep)', blurb: 'Variables, control flow, functions — the bedrock of every path.' },
+    { name: 'Data Structures', icon: 'boxes', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', blurb: 'Arrays, trees, graphs and how to reason about them.' },
+    { name: 'Algorithms', icon: 'git-branch', bg: 'var(--color-accent-teal)', fg: '#fff', blurb: 'Sorting, searching, and thinking in complexity.' },
+    { name: 'Machine Learning', icon: 'brain', bg: 'var(--color-accent-pink)', fg: 'var(--color-accent-pink-deep)', blurb: 'From regression to neural nets, built up intuitively.' },
+    { name: 'Linear Algebra', icon: 'sigma', bg: 'var(--color-accent-orange)', fg: '#fff', blurb: 'Vectors, matrices and the math behind ML.' },
+    { name: 'System Design', icon: 'network', bg: 'var(--color-accent-green)', fg: '#fff', blurb: 'Design scalable, resilient software systems.' },
+  ];
 
-    const TOPIC_META = {
-        'Programming Fundamentals': { icon: 'terminal', category: 'Computer Science' },
-        'Data Structures': { icon: 'account_tree', category: 'Computer Science' },
-        'Algorithms': { icon: 'code', category: 'Computer Science' },
-        'Databases': { icon: 'storage', category: 'Computer Science' },
-        'System Design': { icon: 'architecture', category: 'Software Engineering' },
-        'Web Development': { icon: 'web', category: 'Software Engineering' },
-        'Frontend Architecture': { icon: 'dashboard_customize', category: 'Software Engineering' },
-        'Backend APIs': { icon: 'api', category: 'Software Engineering' },
-        'Cloud Deployment': { icon: 'cloud_upload', category: 'DevOps' },
-    };
+  const mine = document.getElementById('mine');
+  const catalog = document.getElementById('catalog');
 
-    let allTopics = [];
+  function pathCard(name, info) {
+    const done = info.status === 'completed', locked = info.status === 'locked';
+    const pct = done ? 100 : info.status === 'in-progress' ? 55 : 0;
+    const barColor = done ? 'var(--color-accent-green)' : 'var(--color-primary)';
+    const depCount = (info.dependencies || []).length;
+    const action = locked ? 'Locked' : done ? 'Review' : 'Resume';
+    const href = locked ? 'Progress.html' : 'ChatScreen.html?topic=' + encodeURIComponent(name);
+    const tagColor = done ? 'var(--color-accent-green)' : locked ? 'var(--color-ink-faint)' : 'var(--color-primary)';
+    const tagText = done ? 'Mastered' : locked ? 'Locked' : 'In progress';
+    const note = locked ? 'Complete prerequisites to unlock this topic.' : done ? 'Mastered. Revisit to reinforce recall.' : 'In progress — continue with your AI tutor.';
+    return `<a href="${href}" class="cap-card" style="display:block;${locked ? 'opacity:.65' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="min-width:0">
+          <span class="tag"><span class="dot" style="background:${tagColor}"></span>${tagText}</span>
+          <div class="t-title" style="font-size:17px;margin-top:10px;color:var(--text-body)">${Synapse.escapeHtml(name)}</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:4px 0 0;line-height:1.45">${note}</p>
+        </div>
+        <span style="font-size:13px;font-weight:500;color:${locked ? 'var(--text-caption)' : 'var(--color-primary)'};white-space:nowrap;display:inline-flex;align-items:center;gap:4px">${action} ${locked ? '' : '<i data-lucide="arrow-right" style="width:13px;height:13px"></i>'}</span>
+      </div>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-caption);margin-bottom:5px">
+          <span>${depCount ? depCount + ' prerequisite' + (depCount > 1 ? 's' : '') : 'Foundational'}</span><span>${pct}%</span>
+        </div>
+        <div style="height:5px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden">
+          <div class="syn-progress now" style="height:100%;width:${pct}%;background:${barColor};border-radius:3px"></div>
+        </div>
+      </div>
+    </a>`;
+  }
 
-    const statusMeta = (status) => {
-        if (status === 'completed') return { percent: 100, label: 'Completed', badge: 'badge-completed', bar: 'bg-emerald-500' };
-        if (status === 'in-progress') return { percent: 0, label: 'In progress', badge: 'badge-progress', bar: 'bg-blue-500' };
-        return { percent: 0, label: 'Locked', badge: 'badge-locked', bar: 'bg-slate-300' };
-    };
-
-    const renderTopics = (topics) => {
-        const grid = document.getElementById('topics-grid');
-        const empty = document.getElementById('empty-state');
-        grid.innerHTML = '';
-
-        if (topics.length === 0) {
-            empty.classList.remove('hidden');
-            return;
-        }
-        empty.classList.add('hidden');
-
-        topics.forEach(([id, info]) => {
-            const meta = TOPIC_META[id] || { icon: 'school', category: 'General' };
-            const s = statusMeta(info.status);
-            const card = document.createElement('div');
-            card.className = 'topic-card';
-            card.innerHTML = `
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-xl gradient-bg text-white flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-3xl">${meta.icon}</span>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-slate-800 truncate">${Synapse.escapeHtml(id)}</h3>
-                        <p class="text-slate-500 text-sm">${Synapse.escapeHtml(meta.category)}</p>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${s.badge}">${Synapse.escapeHtml(s.label)}</span>
-                    <span class="text-sm text-slate-500">${s.percent}%</span>
-                </div>
-                <div class="w-full bg-slate-200 rounded-full h-2">
-                    <div class="${s.bar} h-2 rounded-full transition-all duration-500" style="width:${s.percent}%"></div>
-                </div>`;
-
-            card.addEventListener('click', () => {
-                if (info.status === 'in-progress') {
-                    window.location.href = `ChatScreen.html?topic=${encodeURIComponent(id)}`;
-                } else if (info.status === 'completed') {
-                    window.location.href = 'Progress.html';
-                } else {
-                    const deps = info.dependencies?.length
-                        ? `Complete: ${info.dependencies.join(', ')}`
-                        : 'Complete prerequisites first';
-                    Synapse.showToast(deps, 'warning');
-                }
-            });
-            grid.appendChild(card);
-        });
-    };
-
-    const filterTopics = (query) => {
-        const q = query.toLowerCase().trim();
-        const filtered = allTopics.filter(([id, info]) => {
-            const meta = TOPIC_META[id] || { category: '' };
-            return id.toLowerCase().includes(q) || meta.category.toLowerCase().includes(q);
-        });
-        renderTopics(filtered);
-    };
-
-    async function loadCourses() {
-        try {
-            const data = await Synapse.fetchJSON('/progress');
-            allTopics = Object.entries(data);
-            const completed = allTopics.filter(([, i]) => i.status === 'completed').length;
-            document.getElementById('course-subtitle').textContent =
-                `${completed} of ${allTopics.length} topics completed — click a topic to continue`;
-            renderTopics(allTopics);
-        } catch (error) {
-            if (error.message !== 'Unauthorized') {
-                document.getElementById('course-subtitle').textContent = 'Could not load topics.';
-                Synapse.showToast('Start the server: uvicorn main:app --reload', 'error');
-            }
-        }
+  function renderMine(data) {
+    const entries = Object.entries(data);
+    if (!entries.length) {
+      mine.innerHTML = '<div class="card card-pad" style="text-align:center;font-size:14px;color:var(--text-muted)">No pathways yet — plant one from the catalog below.</div>';
+      return;
     }
+    mine.innerHTML = entries.map(([n, info]) => pathCard(n, info)).join('');
+    Synapse.refreshIcons();
+  }
 
-    document.getElementById('search-input').addEventListener('input', (e) => filterTopics(e.target.value));
-    
-    document.getElementById('add-course-btn').addEventListener('click', async () => {
-        const courseName = prompt("Enter the name of the new course:");
-        if (!courseName || !courseName.trim()) return;
-        try {
-            await Synapse.fetchJSON('/progress/add', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({topic_id: courseName.trim()})
-            });
-            Synapse.showToast('Course added successfully!', 'success');
-            loadCourses();
-        } catch (e) {
-            Synapse.showToast('Error adding course', 'error');
-        }
-    });
+  function renderFocus(data) {
+    const current = Object.keys(data).filter(k => data[k].status === 'in-progress');
+    if (!current.length) return;
+    document.getElementById('focus').innerHTML =
+      `<a href="ChatScreen.html?topic=${encodeURIComponent(current[0])}" style="font-size:15px;font-weight:600">${Synapse.escapeHtml(current[0])}</a>`;
+    document.getElementById('focus-note').textContent = current.length > 1
+      ? `${current.length} pathways are active. Resume the strongest one to keep momentum.`
+      : 'This pathway is active. Resume with the tutor to push toward mastery.';
+  }
 
-    loadCourses();
+  function renderCatalog() {
+    catalog.innerHTML = CATALOG.map(c => `
+      <div class="cap-card" style="display:flex;flex-direction:column;gap:10px;padding:18px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="icon-tile" style="width:34px;height:34px;border-radius:8px;background:${c.bg}"><i data-lucide="${c.icon}" style="width:16px;height:16px;color:${c.fg}"></i></span>
+          <span style="font-size:14.5px;font-weight:600">${Synapse.escapeHtml(c.name)}</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin:0;flex:1;line-height:1.45">${c.blurb}</p>
+        <button data-add="${Synapse.escapeHtml(c.name)}" class="btn btn-utility" style="justify-content:center">
+          <i data-lucide="plus" style="width:14px;height:14px"></i> Add pathway
+        </button>
+      </div>`).join('');
+    catalog.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addCourse(b.dataset.add)));
+    Synapse.refreshIcons();
+  }
+
+  async function load() {
+    try {
+      const data = await Synapse.fetchJSON('/progress');
+      renderMine(data || {});
+      renderFocus(data || {});
+    } catch (e) {
+      mine.innerHTML = '<div class="card card-pad" style="text-align:center;font-size:14px;color:var(--text-muted)">Could not load pathways.</div>';
+    }
+  }
+
+  async function addCourse(name) {
+    try {
+      await Synapse.fetchJSON('/progress/add', { method: 'POST', body: JSON.stringify({ topic_id: name }) });
+      Synapse.showToast(`Added “${name}” to your graph`, 'success');
+      load();
+    } catch (e) { Synapse.showToast(e.message || 'Could not add pathway', 'error'); }
+  }
+
+  document.getElementById('custom-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('custom-input');
+    const v = input.value.trim();
+    if (v) { addCourse(v); input.value = ''; }
+  });
+
+  renderCatalog();
+  load();
+  Synapse.initMotion();
+});
 </script>
 </body>
 </html>

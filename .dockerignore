@@ -1,0 +1,43 @@
+# Keep the image clean & safe — never bake these in.
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+.dev_secret_key
+
+# Databases & user data (must come from Postgres/object storage in prod)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+chat_history.json
+progress_db.json
+data/
+
+# Python virtualenv & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Version control & tooling
+.git/
+.gitignore
+.gitattributes
+.github/
+.claude/
+
+# Design source artifacts (not part of the app)
+design/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Docs / local logs
+*.log

@@ -1,143 +1,707 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Synapse - Stop memorizing, Start learning</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<script src="js/common.js?v=2"></script>
-<style type="text/tailwindcss">
-    :root {
-      --deep-blue: #0A0A2A;
-      --soft-gradient-start: #1a1a3a;
-      --soft-gradient-end: #0a0a2a;
-    }
-    body {
-      font-family: 'Spline Sans', sans-serif;
-    }
-    .hero-bg {
-      background: radial-gradient(ellipse at center, var(--soft-gradient-start), var(--soft-gradient-end));
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-bg::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background:
-        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0),
-        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0);
-      background-size: 50px 50px;
-      animation: move-grid 20s linear infinite;
-      z-index: 0;
-    }
-    @keyframes move-grid {
-      0% { background-position: 0 0; }
-      100% { background-position: 50px 50px; }
-    }
-    @keyframes fade-in-down {
-      0% {
-        opacity: 0;
-        transform: translateY(-20px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    @keyframes fade-in-up {
-      0% {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-fade-in-down {
-      animation: fade-in-down 0.8s ease-out forwards;
-    }
-    .animate-fade-in-up {
-      animation: fade-in-up 0.8s ease-out 0.3s forwards;
-      opacity: 0;
-    }
-    @keyframes pulse-glow {
-      0%, 100% {
-        box-shadow: 0 0 20px rgba(255, 255, 255, 0.4), 0 0 5px rgba(255, 255, 255, 0.2);
-        transform: scale(1);
-      }
-      50% {
-        box-shadow: 0 0 35px rgba(255, 255, 255, 0.7), 0 0 10px rgba(255, 255, 255, 0.4);
-        transform: scale(1.02);
-      }
-    }
-    .animate-pulse-glow {
-      animation: pulse-glow 3s infinite ease-in-out;
-    }
-    .btn-hover-effect {
-        transition: all 0.3s ease-in-out;
-    }
-    .btn-hover-effect:hover {
-        background-color: #f0f0f0;
-        transform: translateY(-2px) scale(1.05);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    }
-  </style>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synapse — Study smarter with AI</title>
+<meta name="description" content="Chat with your PDFs and notes, generate flashcards and quizzes, and follow a study plan built around how you actually learn.">
+<meta property="og:title" content="Synapse — Study smarter with AI">
+<meta property="og:description" content="An AI study companion that knows your course. Cited answers, flashcards, quizzes, and adaptive study plans.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
 </head>
-<body class="bg-white text-gray-800">
-<div class="relative min-h-screen flex flex-col">
-<header class="absolute top-0 left-0 right-0 z-20 px-10 py-5">
-<div class="container mx-auto flex items-center justify-between">
-<div class="flex items-center gap-3 text-white">
-<svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.3"></path>
-<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
-<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
-</svg>
-<h2 class="text-2xl font-bold tracking-tight">Synapse</h2>
-</div>
-<div class="hidden md:flex items-center gap-8">
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Welcome.html">Home</a>
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="About.html">About</a>
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Features.html">Features</a>
-<a class="bg-white text-[var(--deep-blue)] font-bold py-2 px-6 rounded-full shadow-lg btn-hover-effect" href="Dashboard.html">
-            Start Learning
-        </a>
-</div>
-</div>
-</header>
-<main class="flex-grow flex items-center justify-center hero-bg">
-<div class="relative z-10 text-center px-4">
-<div class="max-w-3xl mx-auto">
-<h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-4 animate-fade-in-down">
-            Synapse
-        </h1>
-<p class="text-lg md:text-2xl text-gray-300 mb-10 animate-fade-in-up">
-            Stop memorizing, Start learning
-        </p>
-<button onclick="window.location.href='Dashboard.html'" class="bg-white text-[var(--deep-blue)] font-bold py-4 px-10 rounded-full text-lg shadow-2xl animate-pulse-glow btn-hover-effect">
-            Start Learning Now
-        </button>
-</div>
-</div>
+<body>
+
+<!-- ================= Nav ================= -->
+<nav class="site-nav" aria-label="Primary">
+  <a href="Welcome.html" class="brand" id="brand-slot">Synapse</a>
+  <div class="links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#success">Success</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a href="Login.html" class="login-link">Log in</a>
+  <a href="Login.html" class="btn btn-utility">Get Synapse free</a>
+</nav>
+
+<main>
+
+<!-- ================= Hero ================= -->
+<section class="section" id="hero" style="padding:88px 24px 72px;position:relative;overflow:hidden">
+  <span class="syn-drift" style="position:absolute;top:12%;left:4%;width:10px;height:10px;border-radius:99px;background:var(--color-accent-purple);opacity:.28;pointer-events:none"></span>
+  <span class="syn-drift" style="position:absolute;top:72%;left:2%;width:7px;height:7px;border-radius:99px;background:var(--color-accent-teal);opacity:.28;animation-delay:1200ms;pointer-events:none"></span>
+  <span class="syn-drift" style="position:absolute;top:8%;left:55%;width:8px;height:8px;border-radius:99px;background:var(--color-accent-pink);opacity:.28;animation-delay:600ms;pointer-events:none"></span>
+  <span class="syn-drift" style="position:absolute;top:85%;left:58%;width:6px;height:6px;border-radius:99px;background:var(--color-accent-orange);opacity:.28;animation-delay:1800ms;pointer-events:none"></span>
+  <span class="syn-drift" style="position:absolute;top:40%;left:96%;width:9px;height:9px;border-radius:99px;background:var(--color-accent-sky);opacity:.28;animation-delay:300ms;pointer-events:none"></span>
+
+  <div class="section-inner hero-grid">
+    <div>
+      <div class="reveal">
+        <div style="display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-hairline);background:var(--surface-card);border-radius:9999px;padding:5px 14px;font-size:13px;font-weight:500;margin-bottom:24px">
+          <span style="width:8px;height:8px;border-radius:99px;background:var(--color-accent-green)"></span>
+          New — voice tutor is here
+        </div>
+      </div>
+      <h1 class="t-display-1 reveal" style="transition-delay:80ms">Study smarter with an AI that knows your course</h1>
+      <p class="reveal" style="font-size:18px;line-height:1.5;color:var(--text-muted);max-width:480px;margin:20px 0 0;text-wrap:pretty;transition-delay:160ms">
+        Chat with your PDFs and notes, generate flashcards and quizzes, and follow a study plan built around how you actually learn.
+      </p>
+      <div class="reveal" style="display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;transition-delay:240ms">
+        <a href="Login.html" class="btn btn-primary syn-cta">Get Synapse free <span class="cta-arrow"><i data-lucide="arrow-right" style="width:16px;height:16px"></i></span></a>
+        <a href="Features.html" class="btn btn-secondary">Watch a 2-min demo</a>
+      </div>
+      <div class="reveal" style="display:flex;gap:24px;margin-top:36px;font-size:14px;color:var(--text-muted);flex-wrap:wrap;transition-delay:320ms">
+        <span style="display:flex;gap:6px;align-items:center"><i data-lucide="check" style="width:15px;height:15px;color:var(--color-accent-green)"></i>Free for students</span>
+        <span style="display:flex;gap:6px;align-items:center"><i data-lucide="check" style="width:15px;height:15px;color:var(--color-accent-green)"></i>No credit card</span>
+        <span style="display:flex;gap:6px;align-items:center"><i data-lucide="check" style="width:15px;height:15px;color:var(--color-accent-green)"></i>Works with your notes</span>
+      </div>
+    </div>
+
+    <div class="reveal" style="position:relative;transition-delay:200ms">
+      <div data-parallax="0.05" style="position:relative;padding:48px 0 56px">
+        <!-- Chat preview (typing/streaming animation via JS) -->
+        <div style="background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:12px;box-shadow:var(--shadow-2);overflow:hidden;display:flex;flex-direction:column;width:100%">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-hairline)">
+            <span class="icon-tile" style="width:28px;height:28px;border-radius:8px;background:var(--color-accent-purple)"><i data-lucide="sparkles" style="width:15px;height:15px;color:var(--color-accent-purple-deep)"></i></span>
+            <div>
+              <div style="font-size:14px;font-weight:600">Study assistant</div>
+              <div style="font-size:12px;color:var(--color-accent-green);display:flex;align-items:center;gap:5px">
+                <span style="width:6px;height:6px;border-radius:99px;background:var(--color-accent-green);display:inline-block"></span>
+                Online · knows your Biology notes
+              </div>
+            </div>
+          </div>
+          <div id="hero-chat" style="display:flex;flex-direction:column;gap:10px;padding:16px;min-height:280px"></div>
+          <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border-hairline)">
+            <div style="flex:1;border:1px solid #ddd;border-radius:4px;padding:6px 12px;font-size:14px;color:var(--text-caption)">Ask anything about your course…</div>
+            <div style="width:34px;height:34px;border-radius:99px;background:var(--color-primary);display:flex;align-items:center;justify-content:center"><i data-lucide="arrow-up" style="width:16px;height:16px;color:#fff"></i></div>
+          </div>
+        </div>
+        <!-- Floating side cards -->
+        <div class="syn-float hero-float-top" style="position:absolute;top:0;right:-10px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:12px;box-shadow:var(--shadow-1);padding:12px 16px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:var(--color-accent-orange)"><i data-lucide="layers" style="width:16px;height:16px;color:#fff"></i></span>
+            <div>
+              <div style="font-size:13px;font-weight:600">3 flashcards created</div>
+              <div style="font-size:12px;color:var(--text-caption)">Biology · just now</div>
+            </div>
+          </div>
+        </div>
+        <div class="syn-float hero-float-bottom" style="position:absolute;bottom:-6px;left:-10px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:12px;box-shadow:var(--shadow-1);padding:12px 16px;animation-delay:1600ms">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="icon-tile" style="width:32px;height:32px;border-radius:8px;background:var(--color-accent-pink)"><i data-lucide="flame" style="width:16px;height:16px;color:#fff"></i></span>
+            <div>
+              <div style="font-size:13px;font-weight:600">12-day study streak</div>
+              <div style="font-size:12px;color:var(--text-caption)">Personal best</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Trust pillars ================= -->
+<section class="section" id="trust" style="padding:56px 24px 80px">
+  <div class="section-inner">
+    <p class="reveal" style="text-align:center;font-size:14px;color:var(--text-caption);margin:0 0 40px">Why students and institutions trust Synapse</p>
+    <div id="trust-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:880px;margin:0 auto"></div>
+  </div>
+</section>
+
+<!-- ================= Feature rows ================= -->
+<section class="section" id="features" style="background:var(--color-canvas);padding:96px 24px 48px">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;max-width:720px;margin:0 auto">
+      <div class="eyebrow">Everything you need</div>
+      <h2 class="t-heading-1">One assistant for the whole semester</h2>
+      <p style="font-size:16px;line-height:1.5;color:var(--text-muted);max-width:620px;margin:16px auto 0;text-wrap:pretty">
+        From the first lecture to the final exam — Synapse turns your own course materials into answers, flashcards, quizzes, and a plan.
+      </p>
+    </div>
+    <div id="feature-rows" style="margin-top:24px"></div>
+  </div>
+</section>
+
+<!-- ================= Capability grid ================= -->
+<section class="section" id="capabilities">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;max-width:720px;margin:0 auto">
+      <div class="eyebrow">AI capabilities</div>
+      <h2 class="t-heading-1">Built for every way you study</h2>
+      <p style="font-size:16px;line-height:1.5;color:var(--text-muted);max-width:620px;margin:16px auto 0">
+        Twelve tools, one chat box. Everything works together and remembers your context.
+      </p>
+    </div>
+    <div id="capability-grid" class="auto-grid" style="margin-top:56px"></div>
+  </div>
+</section>
+
+<!-- ================= How it works ================= -->
+<section class="section" id="how-it-works" style="background:var(--color-canvas)">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;max-width:720px;margin:0 auto">
+      <div class="eyebrow">How it works</div>
+      <h2 class="t-heading-1">From messy notes to exam-ready in six steps</h2>
+    </div>
+    <div id="steps-grid" class="steps-grid" style="margin-top:64px"></div>
+  </div>
+</section>
+
+<!-- ================= Dashboard showcase ================= -->
+<section class="section" id="dashboard">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;max-width:720px;margin:0 auto">
+      <div class="eyebrow">Your learning dashboard</div>
+      <h2 class="t-heading-1">Everything you’ve learned, in one place</h2>
+      <p style="font-size:16px;line-height:1.5;color:var(--text-muted);max-width:620px;margin:16px auto 0">
+        Conversations, decks, streaks, and analytics — a single home for the whole semester.
+      </p>
+    </div>
+    <div class="reveal" style="margin-top:56px;transition-delay:100ms">
+      <div data-parallax="0.035" class="mock" style="border-radius:16px;box-shadow:var(--shadow-2)">
+        <!-- browser chrome -->
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--border-hairline)">
+          <span style="width:11px;height:11px;border-radius:99px;background:#e6e6e6"></span>
+          <span style="width:11px;height:11px;border-radius:99px;background:#e6e6e6"></span>
+          <span style="width:11px;height:11px;border-radius:99px;background:#e6e6e6"></span>
+          <div style="flex:1;max-width:340px;margin:0 auto;border:1px solid var(--border-hairline);border-radius:4px;font-size:12px;color:var(--text-caption);text-align:center;padding:4px 12px">app.synapse.study/dashboard</div>
+          <span style="width:33px"></span>
+        </div>
+        <div class="dash-grid" style="display:grid;grid-template-columns:200px 1fr 260px;min-height:380px">
+          <!-- sidebar -->
+          <div class="dash-side" style="border-right:1px solid var(--border-hairline);padding:16px;background:var(--color-canvas-soft)">
+            <div style="font-size:15px;font-weight:700;letter-spacing:-0.25px;margin-bottom:16px">Synapse</div>
+            <div id="dash-mock-nav"></div>
+          </div>
+          <!-- main -->
+          <div style="padding:24px">
+            <div style="font-size:18px;font-weight:700;letter-spacing:-0.25px;margin-bottom:4px">Good evening, Maya</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Biology quiz tomorrow — you’re 82% ready.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="border:1px solid var(--border-hairline);border-radius:8px;padding:16px">
+                <div style="font-size:12px;color:var(--text-caption);margin-bottom:8px">Quiz scores · 4 weeks</div>
+                <div data-spark="52,61,58,70,74,81,88" data-spark-color="var(--color-primary)"></div>
+              </div>
+              <div style="border:1px solid var(--border-hairline);border-radius:8px;padding:16px">
+                <div style="font-size:12px;color:var(--text-caption);margin-bottom:8px">Cards reviewed</div>
+                <div data-spark="20,34,28,46,40,58,66" data-spark-color="var(--color-accent-teal)"></div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-caption);margin:18px 0 8px">RECENT CONVERSATIONS</div>
+            <div id="dash-mock-convos"></div>
+          </div>
+          <!-- right rail -->
+          <div class="dash-rail" style="border-left:1px solid var(--border-hairline);padding:20px;display:flex;flex-direction:column;gap:12px">
+            <div style="border:1px solid var(--border-hairline);border-radius:8px;padding:14px;display:flex;gap:10px;align-items:center">
+              <span class="icon-tile" style="width:34px;height:34px;border-radius:8px;background:var(--color-accent-pink)"><i data-lucide="flame" style="width:16px;height:16px;color:var(--color-accent-pink-deep)"></i></span>
+              <div>
+                <div style="font-size:14px;font-weight:600">12-day streak</div>
+                <div style="font-size:12px;color:var(--text-caption)">Keep it going</div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border-hairline);border-radius:8px;padding:14px">
+              <div style="font-size:12px;color:var(--text-caption);margin-bottom:10px">TOPIC MASTERY</div>
+              <div id="dash-mock-mastery"></div>
+            </div>
+            <div style="border:1px solid var(--border-hairline);border-radius:8px;padding:14px;display:flex;gap:10px;align-items:flex-start">
+              <i data-lucide="bell" style="width:15px;height:15px;color:var(--color-primary);margin-top:2px;flex-shrink:0"></i>
+              <div style="font-size:12px;line-height:1.45;color:var(--text-secondary)">18 flashcards due for review before tomorrow’s quiz.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Student success ================= -->
+<section class="section" id="success" style="background:var(--color-canvas)">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;max-width:720px;margin:0 auto">
+      <div class="eyebrow">Student success</div>
+      <h2 class="t-heading-1">Progress you can feel</h2>
+      <p style="font-size:16px;line-height:1.5;color:var(--text-muted);max-width:620px;margin:16px auto 0">
+        Synapse is built around how learning actually works — steady, cited, and paced to you.
+      </p>
+    </div>
+    <div id="success-grid" class="auto-grid-fit" style="margin-top:56px"></div>
+  </div>
+</section>
+
+<!-- ================= Testimonials ================= -->
+<section class="section" id="testimonials">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;max-width:720px;margin:0 auto">
+      <div class="eyebrow">Loved by students</div>
+      <h2 class="t-heading-1">Don’t take our word for it</h2>
+    </div>
+    <div id="quote-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:56px"></div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section" id="faq" style="background:var(--color-canvas)">
+  <div style="max-width:760px;margin:0 auto">
+    <div class="reveal" style="text-align:center">
+      <div class="eyebrow">FAQ</div>
+      <h2 class="t-heading-1">Questions, answered</h2>
+    </div>
+    <div id="faq-list" class="reveal" style="margin-top:40px;border-top:1px solid var(--border-hairline);transition-delay:100ms"></div>
+  </div>
+</section>
+
+<!-- ================= Final CTA ================= -->
+<section id="final-cta" style="background:var(--color-secondary);color:#fff;padding:104px 24px;text-align:center;position:relative;overflow:hidden">
+  <span class="syn-star" style="position:absolute;top:18%;left:12%;width:6px;height:6px;border-radius:99px;background:#fff"></span>
+  <span class="syn-star" style="position:absolute;top:30%;left:85%;width:4px;height:4px;border-radius:99px;background:#fff;animation-delay:900ms"></span>
+  <span class="syn-star" style="position:absolute;top:68%;left:8%;width:4px;height:4px;border-radius:99px;background:#fff;animation-delay:1600ms"></span>
+  <span class="syn-star" style="position:absolute;top:14%;left:68%;width:5px;height:5px;border-radius:99px;background:#fff;animation-delay:500ms"></span>
+  <span class="syn-star" style="position:absolute;top:76%;left:90%;width:6px;height:6px;border-radius:99px;background:#fff;animation-delay:1200ms"></span>
+  <span class="syn-star" style="position:absolute;top:55%;left:94%;width:3px;height:3px;border-radius:99px;background:#fff;animation-delay:300ms"></span>
+  <span class="syn-star" style="position:absolute;top:80%;left:30%;width:3px;height:3px;border-radius:99px;background:#fff;animation-delay:2000ms"></span>
+  <span class="syn-star" style="position:absolute;top:10%;left:38%;width:3px;height:3px;border-radius:99px;background:#fff;animation-delay:1400ms"></span>
+  <div style="max-width:760px;margin:0 auto;position:relative">
+    <div class="reveal">
+      <div style="font-size:var(--type-eyebrow-size);font-weight:600;letter-spacing:0.125px;color:var(--color-accent-sky);margin-bottom:16px">MEET THE NIGHT SHIFT</div>
+      <h2 class="t-display-2" style="color:#fff">Your next exam doesn’t stand a chance</h2>
+      <p style="font-size:18px;line-height:1.5;color:rgba(255,255,255,0.75);max-width:520px;margin:20px auto 0">
+        Join students studying smarter every night. Set up takes two minutes — your first flashcard deck takes ten seconds.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:36px;flex-wrap:wrap">
+        <a href="Login.html" class="btn btn-primary syn-cta syn-pulse">Get Synapse free</a>
+        <a href="Features.html" class="btn btn-secondary syn-cta">Request a campus demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
-</div>
-<script>
-    Synapse.setupMobileNav('Welcome.html', {
-        dark: true,
-        links: [
-            { href: 'Welcome.html', label: 'Home' },
-            { href: 'About.html', label: 'About' },
-            { href: 'Features.html', label: 'Features' },
-            { href: 'Dashboard.html', label: 'Start Learning' },
-        ],
+
+<!-- ================= Footer ================= -->
+<footer class="site-footer">
+  <div class="cols">
+    <span class="brand">Synapse</span>
+    <div class="col">
+      <span class="col-title">Product</span>
+      <a href="ChatScreen.html">AI tutor</a>
+      <a href="Dashboard.html">Dashboard</a>
+      <a href="CoursePage.html">Learning paths</a>
+      <a href="Progress.html">Knowledge graph</a>
+      <a href="Features.html">Features</a>
+    </div>
+    <div class="col">
+      <span class="col-title">Students</span>
+      <a href="Login.html">Get started</a>
+      <a href="Features.html">Study guides</a>
+      <a href="About.html">Why Synapse</a>
+    </div>
+    <div class="col">
+      <span class="col-title">Institutions</span>
+      <a href="About.html">For universities</a>
+      <a href="About.html">For schools</a>
+      <a href="Features.html">Request a demo</a>
+    </div>
+    <div class="col">
+      <span class="col-title">Company</span>
+      <a href="About.html">About</a>
+      <a href="Features.html">Features</a>
+    </div>
+    <div class="col">
+      <span class="col-title">Account</span>
+      <a href="Login.html">Sign in</a>
+      <a href="Settings.html">Settings</a>
+    </div>
+  </div>
+  <div class="fine">
+    <span>© 2026 Synapse Learning Systems.</span>
+    <span>Made for every learner.</span>
+  </div>
+</footer>
+
+<script src="js/nav.js?v=3" defer></script>
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('brand-slot').innerHTML = Synapse.logoMark(24) + ' Synapse';
+
+  /* ---------- Hero chat preview: typing + streaming ---------- */
+  const chatScript = [
+    { role: 'user', text: 'Explain photosynthesis like I’m revising for finals' },
+    { role: 'ai', text: 'Plants convert light, water and CO₂ into glucose and oxygen. The light reactions happen in the thylakoid membrane; the Calvin cycle fixes carbon in the stroma.' },
+    { role: 'user', text: 'Make me 3 flashcards on that' },
+    { role: 'ai', text: 'Done — 3 flashcards added to your Biology deck. Want a 5-question practice quiz too?' },
+  ];
+  const chatEl = document.getElementById('hero-chat');
+  function bubble(m) {
+    const d = document.createElement('div');
+    d.style.cssText = `align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:82%;background:${m.role === 'user' ? 'var(--color-primary)' : 'var(--color-canvas-soft)'};color:${m.role === 'user' ? '#fff' : 'var(--text-body)'};border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45`;
+    if (!Synapse.REDUCED) d.style.animation = 'msgIn 360ms var(--ease-out)';
+    d.textContent = m.text;
+    return d;
+  }
+  async function playChat() {
+    if (Synapse.REDUCED) { chatScript.forEach(m => chatEl.appendChild(bubble(m))); return; }
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    await sleep(700);
+    for (const m of chatScript) {
+      if (m.role === 'user') {
+        chatEl.appendChild(bubble(m));
+        await sleep(900);
+      } else {
+        const typing = document.createElement('div');
+        typing.style.cssText = 'align-self:flex-start;background:var(--color-canvas-soft);border-radius:12px;padding:12px 14px;display:flex;gap:4px';
+        typing.innerHTML = '<span class="syn-dot"></span><span class="syn-dot" style="animation-delay:150ms"></span><span class="syn-dot" style="animation-delay:300ms"></span>';
+        chatEl.appendChild(typing);
+        await sleep(850);
+        typing.remove();
+        const stream = document.createElement('div');
+        stream.style.cssText = 'align-self:flex-start;max-width:82%;background:var(--color-canvas-soft);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45';
+        const txt = document.createElement('span');
+        const caret = document.createElement('span'); caret.className = 'syn-caret';
+        stream.appendChild(txt); stream.appendChild(caret);
+        chatEl.appendChild(stream);
+        for (let i = 0; i <= m.text.length; i += 3) {
+          txt.textContent = m.text.slice(0, i);
+          await sleep(14);
+        }
+        stream.remove();
+        chatEl.appendChild(bubble(m));
+        await sleep(1100);
+      }
+    }
+  }
+  playChat();
+
+  /* ---------- Trust pillars ---------- */
+  const trustPillars = [
+    { icon: 'book-open-check', bg: 'var(--color-accent-sky)', fg: 'var(--color-accent-sky-deep)', t: 'Answers you can verify', d: 'Every response is cited back to the exact page of your own materials.' },
+    { icon: 'shield-check', bg: 'var(--color-accent-green)', fg: '#fff', t: 'Private by design', d: 'Your notes and conversations stay yours — never sold, never shared.' },
+    { icon: 'graduation-cap', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', t: 'Built with educators', d: 'Shaped alongside teachers to reward understanding, not shortcuts.' },
+    { icon: 'heart-handshake', bg: 'var(--color-accent-orange)', fg: '#fff', t: 'Honest about limits', d: 'When Synapse isn’t sure, it says so — and shows you where to look.' },
+    { icon: 'accessibility', bg: 'var(--color-accent-teal)', fg: '#fff', t: 'Made for every learner', d: 'Accessible, multilingual, and adaptive to your pace and level.' },
+    { icon: 'scale', bg: 'var(--color-accent-pink)', fg: 'var(--color-accent-pink-deep)', t: 'Academic integrity first', d: 'Guided reasoning that helps you learn — never a shortcut around it.' },
+  ];
+  document.getElementById('trust-grid').innerHTML = trustPillars.map((p, i) => `
+    <div class="reveal" style="transition-delay:${i * 90}ms">
+      <div class="cap-card">
+        <span class="icon-tile" style="background:${p.bg}">${Synapse.icon(p.icon, 20)}</span>
+        <div style="font-size:16px;font-weight:600;margin:14px 0 6px">${p.t}</div>
+        <div style="font-size:14px;line-height:1.45;color:var(--text-muted)">${p.d}</div>
+      </div>
+    </div>`).join('');
+  trustPillars.forEach((p, i) => {
+    const tile = document.querySelectorAll('#trust-grid .icon-tile i')[i];
+    if (tile) tile.style.color = p.fg;
+  });
+
+  /* ---------- Feature rows with mockups ---------- */
+  const mocks = {
+    pdf: `
+      <div class="mock">
+        <div style="height:8px;background:var(--color-accent-sky)"></div>
+        <div class="pdf-grid" style="display:grid;grid-template-columns:1fr 1.2fr;min-height:300px">
+          <div style="border-right:1px solid var(--border-hairline);padding:20px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+              <span class="icon-tile" style="width:28px;height:28px;border-radius:8px;background:var(--color-accent-sky)"><i data-lucide="file-text" style="width:15px;height:15px;color:var(--color-accent-sky-deep)"></i></span>
+              <div style="font-size:13px;font-weight:600">Organic Chemistry.pdf</div>
+            </div>
+            ${[92, 100, 78, 100, 88, 60, 96, 84].map(w => `<div style="height:8px;border-radius:4px;background:var(--color-canvas-soft);width:${w}%;margin-bottom:10px"></div>`).join('')}
+            <div style="border:1px solid var(--color-accent-sky);background:rgba(98,174,240,0.12);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text-secondary);margin-top:4px">Highlighted · p.42 “nucleophilic substitution”</div>
+          </div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:10px">
+            <div style="align-self:flex-end;background:var(--color-primary);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;max-width:85%">What does page 42 say about SN2 reactions?</div>
+            <div style="align-self:flex-start;background:var(--color-canvas-soft);border-radius:12px;padding:8px 12px;font-size:13px;max-width:90%;line-height:1.45">SN2 reactions happen in one concerted step — the nucleophile attacks as the leaving group departs. Rate depends on both reactants.</div>
+            <div style="font-size:12px;color:var(--text-link);font-weight:500">Cited from page 42 ↗</div>
+          </div>
+        </div>
+      </div>`,
+    cards: `
+      <div class="mock">
+        <div style="height:8px;background:var(--color-accent-purple)"></div>
+        <div style="padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+            <div style="font-size:14px;font-weight:600">Today’s review · 18 cards</div>
+            <div style="font-size:12px;color:var(--text-caption)">Spaced repetition</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${[
+              ['What is the powerhouse of the cell?', 'Biology', 'var(--color-accent-purple)', 'var(--color-accent-purple-deep)'],
+              ['Define opportunity cost', 'Economics', 'var(--color-accent-orange)', '#fff'],
+              ['Solve: ∫ 2x dx', 'Calculus', 'var(--color-accent-teal)', '#fff'],
+            ].map(c => `
+              <div class="lift" style="border:1px solid var(--border-hairline);border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface-card)">
+                <div style="font-size:14px;font-weight:500">${c[0]}</div>
+                <span style="font-size:11px;font-weight:600;background:${c[2]};color:${c[3]};border-radius:9999px;padding:3px 10px;white-space:nowrap">${c[1]}</span>
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:16px;height:6px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden">
+            <div class="syn-progress" style="height:100%;width:62%;border-radius:3px;background:var(--color-accent-green)"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text-caption);margin-top:6px">11 of 18 reviewed</div>
+        </div>
+      </div>`,
+    quiz: `
+      <div class="mock">
+        <div style="height:8px;background:var(--color-accent-teal)"></div>
+        <div style="padding:24px">
+          <div style="font-size:12px;font-weight:600;color:var(--color-accent-teal);margin-bottom:8px">PRACTICE QUIZ · QUESTION 4 OF 10</div>
+          <div style="font-size:17px;font-weight:600;line-height:1.35;margin-bottom:16px">Which process produces the most ATP per glucose molecule?</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${['Glycolysis', 'Krebs cycle', 'Oxidative phosphorylation', 'Fermentation'].map((o, i) => `
+              <div style="border:${i === 2 ? '1.5px solid var(--color-accent-green)' : '1px solid var(--border-hairline)'};background:${i === 2 ? 'rgba(26,174,57,0.07)' : 'var(--surface-card)'};border-radius:8px;padding:10px 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center">
+                ${o}${i === 2 ? '<i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--color-accent-green)"></i>' : ''}
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:14px;font-size:13px;color:var(--text-muted);background:var(--color-canvas-soft);border-radius:8px;padding:10px 12px;line-height:1.45">
+            Correct — the electron transport chain yields ~34 ATP. You’ve got this pattern down.
+          </div>
+        </div>
+      </div>`,
+    plan: `
+      <div class="mock">
+        <div style="height:8px;background:var(--color-accent-green)"></div>
+        <div style="padding:24px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+            <div style="font-size:14px;font-weight:600">Exam plan · Biology 201</div>
+            <div style="font-size:12px;color:var(--text-caption)">14 days to exam</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${[
+              ['Mon', 'Cell respiration — read + chat', true, 'var(--color-accent-green)'],
+              ['Tue', '18 flashcards · Biology deck', true, 'var(--color-accent-green)'],
+              ['Wed', 'Practice quiz — weak topics', false, 'var(--color-primary)'],
+              ['Thu', 'Past paper Q3–Q7 with tutor', false, 'var(--color-hairline)'],
+            ].map(x => `
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-size:12px;font-weight:600;color:var(--text-caption);width:30px">${x[0]}</span>
+                <span style="width:10px;height:10px;border-radius:99px;background:${x[3]};flex-shrink:0"></span>
+                <span style="font-size:14px;color:${x[2] ? 'var(--text-caption)' : 'var(--text-body)'};text-decoration:${x[2] ? 'line-through' : 'none'}">${x[1]}</span>
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:18px;border-top:1px solid var(--border-hairline);padding-top:14px;font-size:13px;color:var(--text-muted);line-height:1.45">
+            Plan adapts nightly based on your quiz scores and review history.
+          </div>
+        </div>
+      </div>`,
+    voice: `
+      <div class="mock">
+        <div style="height:8px;background:var(--color-accent-pink)"></div>
+        <div style="padding:28px;text-align:center">
+          <div style="display:flex;justify-content:center;align-items:flex-end;gap:4px;height:56px;margin-bottom:18px">
+            ${[18, 34, 48, 28, 42, 54, 30, 44, 22, 36, 50, 26].map((h, i) => `<span class="syn-bar" style="width:5px;height:${h}px;border-radius:3px;background:${i % 3 === 0 ? 'var(--color-accent-pink)' : 'var(--color-hairline)'};animation-delay:${i * 90}ms;display:inline-block"></span>`).join('')}
+          </div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:6px">“Walk me through the French Revolution timeline”</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5;max-width:360px;margin:0 auto">
+            Hands-free tutoring on your commute. Ask follow-ups naturally, in 30+ languages.
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:18px">
+            <span class="icon-tile" style="width:44px;height:44px;border-radius:9999px;background:var(--color-accent-pink)"><i data-lucide="mic" style="width:20px;height:20px;color:#fff"></i></span>
+            <span class="icon-tile" style="width:44px;height:44px;border-radius:9999px;background:var(--color-canvas-soft)"><i data-lucide="languages" style="width:20px;height:20px;color:var(--color-ink-muted)"></i></span>
+          </div>
+        </div>
+      </div>`,
+  };
+
+  const featureRows = [
+    { eyebrow: 'CHAT WITH PDFS & NOTES', title: 'Ask your course materials anything', body: 'Upload lecture slides, textbooks, and handwritten notes. Synapse reads them all and answers with citations back to the exact page — so you can trust every answer.', points: ['Answers cited to the source page', 'Works with PDFs, slides, and photos of notes', 'Cross-references multiple documents'], cta: 'Try PDF chat', mock: 'pdf' },
+    { eyebrow: 'FLASHCARDS', title: 'Flashcards that make themselves', body: 'One tap turns any chat, chapter, or document into a spaced-repetition deck. Synapse schedules reviews so you remember for the exam, not just for tonight.', points: ['Generated from your own materials', 'Spaced repetition built in', 'Decks organized by course automatically'], cta: 'Generate a deck', mock: 'cards' },
+    { eyebrow: 'QUIZZES & EXAM PREP', title: 'Practice like it’s the real exam', body: 'Synapse writes practice quizzes in your professor’s style, explains every answer, and drills the topics you keep missing until they stick.', points: ['Instant explanations for every answer', 'Difficulty adapts to your level', 'Targets your weakest topics first'], cta: 'Take a practice quiz', mock: 'quiz' },
+    { eyebrow: 'PERSONALIZED STUDY PLANS', title: 'A plan that adapts every night', body: 'Tell Synapse your exam dates and available hours. It builds a day-by-day plan and quietly rebalances it based on what you’ve actually mastered.', points: ['Built around your real schedule', 'Rebalances from quiz performance', 'Homework help and doubt-solving on demand'], cta: 'Build my plan', mock: 'plan' },
+    { eyebrow: 'VOICE & IMAGE', title: 'Snap a problem. Say a question.', body: 'Photograph a handwritten equation and get a step-by-step solution. Or just talk — the voice tutor listens, explains, and quizzes you out loud.', points: ['Image recognition for handwritten work', 'Natural voice conversations', '30+ languages supported'], cta: 'See it in action', mock: 'voice' },
+  ];
+  document.getElementById('feature-rows').innerHTML = featureRows.map((f, i) => {
+    const text = `
+      <div>
+        <div class="eyebrow">${f.eyebrow}</div>
+        <h3 class="t-heading-2">${f.title}</h3>
+        <p style="font-size:16px;line-height:1.55;color:var(--text-muted);margin:14px 0 0;text-wrap:pretty">${f.body}</p>
+        <ul style="list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:10px">
+          ${f.points.map(p => `<li style="display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--text-secondary)"><i data-lucide="check" style="width:16px;height:16px;color:var(--color-accent-green);margin-top:2px;flex-shrink:0"></i>${p}</li>`).join('')}
+        </ul>
+        <div style="margin-top:24px">
+          <a href="Login.html" class="btn btn-utility">${f.cta} <i data-lucide="arrow-right" style="width:15px;height:15px"></i></a>
+        </div>
+      </div>`;
+    const mock = mocks[f.mock];
+    const flip = i % 2 === 1;
+    return `<div class="feature-row">
+      <div class="reveal">${flip ? text : mock}</div>
+      <div class="reveal" style="transition-delay:120ms">${flip ? mock : text}</div>
+    </div>`;
+  }).join('');
+
+  /* ---------- Capability grid ---------- */
+  const capabilities = [
+    { icon: 'graduation-cap', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', t: 'AI tutor', d: 'Step-by-step teaching in any subject, at your pace.' },
+    { icon: 'clock', bg: 'var(--color-accent-sky)', fg: 'var(--color-accent-sky-deep)', t: '24/7 assistance', d: 'Answers at 2 a.m. the night before the midterm.' },
+    { icon: 'file-text', bg: 'var(--color-accent-teal)', fg: '#fff', t: 'PDF chat', d: 'Ask textbooks and slides direct questions.' },
+    { icon: 'notebook-pen', bg: 'var(--color-accent-orange)', fg: '#fff', t: 'Notes chat', d: 'Your own notes become a searchable brain.' },
+    { icon: 'list-checks', bg: 'var(--color-accent-green)', fg: '#fff', t: 'Quiz generator', d: 'Exam-style questions with worked answers.' },
+    { icon: 'layers', bg: 'var(--color-accent-pink)', fg: 'var(--color-accent-pink-deep)', t: 'Flashcards', d: 'Auto-generated decks with spaced repetition.' },
+    { icon: 'calendar-days', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', t: 'Exam planner', d: 'Day-by-day plans that adapt as you learn.' },
+    { icon: 'pen-line', bg: 'var(--color-accent-sky)', fg: 'var(--color-accent-sky-deep)', t: 'Homework help', d: 'Guided solutions that teach, not just tell.' },
+    { icon: 'mic', bg: 'var(--color-accent-orange)', fg: '#fff', t: 'Voice learning', d: 'Talk through topics hands-free, anywhere.' },
+    { icon: 'scan-line', bg: 'var(--color-accent-teal)', fg: '#fff', t: 'Image understanding', d: 'Snap handwritten problems for instant help.' },
+    { icon: 'trending-up', bg: 'var(--color-accent-green)', fg: '#fff', t: 'Progress tracking', d: 'Streaks, mastery, and momentum at a glance.' },
+    { icon: 'bar-chart-3', bg: 'var(--color-accent-pink)', fg: 'var(--color-accent-pink-deep)', t: 'Learning analytics', d: 'See exactly which topics need attention.' },
+  ];
+  document.getElementById('capability-grid').innerHTML = capabilities.map((c, i) => `
+    <div class="reveal" style="transition-delay:${(i % 4) * 70}ms">
+      <div class="cap-card">
+        <span class="icon-tile" style="background:${c.bg}"><i data-lucide="${c.icon}" style="width:20px;height:20px;color:${c.fg}"></i></span>
+        <div style="font-size:16px;font-weight:600;margin:14px 0 6px">${c.t}</div>
+        <div style="font-size:14px;line-height:1.45;color:var(--text-muted)">${c.d}</div>
+      </div>
+    </div>`).join('');
+
+  /* ---------- How it works steps ---------- */
+  const steps = [
+    { icon: 'upload', bg: 'var(--color-accent-sky)', fg: 'var(--color-accent-sky-deep)', t: 'Upload your notes', d: 'PDFs, slides, photos — anything from class.' },
+    { icon: 'message-circle', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', t: 'Ask questions', d: 'Get cited answers from your own materials.' },
+    { icon: 'layers', bg: 'var(--color-accent-pink)', fg: 'var(--color-accent-pink-deep)', t: 'Generate flashcards', d: 'One tap turns chapters into decks.' },
+    { icon: 'list-checks', bg: 'var(--color-accent-orange)', fg: '#fff', t: 'Take practice quizzes', d: 'Exam-style questions, instantly explained.' },
+    { icon: 'trending-up', bg: 'var(--color-accent-teal)', fg: '#fff', t: 'Track progress', d: 'Watch weak topics turn green.' },
+    { icon: 'trophy', bg: 'var(--color-accent-green)', fg: '#fff', t: 'Ace your exams', d: 'Walk in prepared, not panicked.' },
+  ];
+  document.getElementById('steps-grid').innerHTML = steps.map((s, i) => `
+    <div class="reveal" style="transition-delay:${i * 90}ms">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;position:relative">
+        <div style="position:relative">
+          <span class="icon-tile" style="width:56px;height:56px;border-radius:16px;background:${s.bg}"><i data-lucide="${s.icon}" style="width:24px;height:24px;color:${s.fg}"></i></span>
+          <span style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:99px;background:var(--color-ink-solid);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">${i + 1}</span>
+        </div>
+        <div style="font-size:17px;font-weight:600;margin-top:16px">${s.t}</div>
+        <div style="font-size:14px;color:var(--text-muted);margin-top:6px;line-height:1.45;max-width:240px">${s.d}</div>
+      </div>
+    </div>`).join('');
+
+  /* ---------- Dashboard mock internals ---------- */
+  document.getElementById('dash-mock-nav').innerHTML = [
+    ['layout-dashboard', 'Dashboard', true], ['message-circle', 'Chats', false], ['layers', 'Flashcards', false], ['list-checks', 'Quizzes', false], ['bar-chart-3', 'Analytics', false],
+  ].map(([ic, label, active]) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:5px;font-size:13px;font-weight:${active ? 600 : 400};background:${active ? 'var(--surface-card)' : 'transparent'};border:1px solid ${active ? 'var(--border-hairline)' : 'transparent'};color:${active ? 'var(--text-body)' : 'var(--text-muted)'};margin-bottom:2px">
+      <i data-lucide="${ic}" style="width:15px;height:15px"></i>${label}
+    </div>`).join('');
+  document.getElementById('dash-mock-convos').innerHTML = ['Photosynthesis deep-dive', 'SN2 vs SN1 reactions', 'French Revolution timeline'].map(c => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-hairline);font-size:13px">
+      <i data-lucide="message-circle" style="width:14px;height:14px;color:var(--color-ink-faint)"></i>${c}
+      <span style="margin-left:auto;font-size:12px;color:var(--text-caption)">2d</span>
+    </div>`).join('');
+  document.getElementById('dash-mock-mastery').innerHTML = [
+    ['Cell biology', 88, 'var(--color-accent-green)'], ['Genetics', 64, 'var(--color-accent-sky)'], ['Ecology', 41, 'var(--color-accent-orange)'],
+  ].map(([t, v, c]) => `
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${t}</span><span style="color:var(--text-caption)">${v}%</span></div>
+      <div style="height:5px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden">
+        <div class="syn-progress" style="height:100%;width:${v}%;background:${c};border-radius:3px"></div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('[data-spark]').forEach(el => {
+    el.innerHTML = Synapse.spark(el.dataset.spark.split(',').map(Number), el.dataset.sparkColor);
+  });
+
+  /* ---------- Success outcomes ---------- */
+  const outcomes = [
+    { icon: 'trending-up', bg: 'var(--color-accent-green)', fg: '#fff', t: 'Understanding that compounds', d: 'Cited answers and step-by-step reasoning build real comprehension, week after week.', spark: [20, 28, 26, 38, 44, 56, 70], color: 'var(--color-accent-green)' },
+    { icon: 'brain', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)', t: 'Memory that lasts', d: 'Spaced repetition surfaces each card right before you’d forget it — so revision sticks.', spark: [30, 42, 38, 52, 50, 64, 78], color: 'var(--color-accent-purple)' },
+    { icon: 'sunrise', bg: 'var(--color-accent-sky)', fg: 'var(--color-accent-sky-deep)', t: 'Calmer exam seasons', d: 'A plan that adapts nightly replaces last-minute cramming with steady momentum.', spark: [18, 30, 34, 33, 48, 60, 74], color: 'var(--color-accent-sky)' },
+    { icon: 'compass', bg: 'var(--color-accent-orange)', fg: '#fff', t: 'Confidence you can trace', d: 'Every answered doubt and mastered topic is visible — you always know where you stand.', spark: [24, 32, 30, 44, 52, 58, 72], color: 'var(--color-accent-orange)' },
+  ];
+  document.getElementById('success-grid').innerHTML = outcomes.map((s, i) => `
+    <div class="reveal" style="transition-delay:${i * 110}ms">
+      <div class="cap-card">
+        <span class="icon-tile" style="background:${s.bg}"><i data-lucide="${s.icon}" style="width:20px;height:20px;color:${s.fg}"></i></span>
+        <div style="font-size:17px;font-weight:600;margin:14px 0 6px">${s.t}</div>
+        <div style="font-size:14px;line-height:1.5;color:var(--text-muted);margin-bottom:18px">${s.d}</div>
+        ${Synapse.spark(s.spark, s.color)}
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-caption);margin-top:6px"><span>Week 1</span><span>Finals</span></div>
+      </div>
+    </div>`).join('');
+
+  /* ---------- Testimonials ---------- */
+  const quotes = [
+    { name: 'Maya Okafor', uni: 'Biology · Northfield University', text: 'I uploaded a whole semester of lecture slides and just… asked questions. My midterm score went from a C+ to an A-. The cited answers mean I actually trust it.', initials: 'MO', bg: 'var(--color-accent-purple)', fg: 'var(--color-accent-purple-deep)' },
+    { name: 'Daniel Reyes', uni: 'Mechanical Eng · Meridian Tech', text: 'The photo solver is unreal. I snap a problem set question, it walks me through the steps, and then quizzes me on a similar one. It teaches instead of just answering.', initials: 'DR', bg: 'var(--color-accent-teal)', fg: '#fff' },
+    { name: 'Priya Sharma', uni: 'Economics · Calder College', text: 'Voice tutor on my commute, flashcards at lunch, practice quiz before bed. Synapse fits into my day instead of demanding a study marathon.', initials: 'PS', bg: 'var(--color-accent-orange)', fg: '#fff' },
+  ];
+  document.getElementById('quote-grid').innerHTML = quotes.map((q, i) => `
+    <div class="reveal" style="transition-delay:${i * 110}ms">
+      <div class="cap-card" style="padding:28px;display:flex;flex-direction:column">
+        <div style="display:flex;gap:3px;margin-bottom:16px">
+          ${Array(5).fill(`<i data-lucide="star" style="width:15px;height:15px;color:var(--color-accent-orange);fill:var(--color-accent-orange)"></i>`).join('')}
+        </div>
+        <p style="font-size:15px;line-height:1.55;color:var(--text-secondary);margin:0 0 20px;flex:1;text-wrap:pretty">“${q.text}”</p>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span class="syn-avatar" style="width:40px;height:40px;border-radius:99px;background:${q.bg};color:${q.fg};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">${q.initials}</span>
+          <div>
+            <div style="font-size:14px;font-weight:600">${q.name}</div>
+            <div style="font-size:13px;color:var(--text-caption)">${q.uni}</div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  /* ---------- FAQ accordion ---------- */
+  const faqs = [
+    { q: 'Is Synapse free for students?', a: 'Yes. The free plan includes unlimited chat, 3 document uploads, and 100 flashcards per month. Plus unlocks unlimited uploads, quizzes, voice tutoring, and analytics.' },
+    { q: 'Will it just give me answers, or actually help me learn?', a: 'Synapse is built to teach. Homework help walks through reasoning step-by-step, quizzes explain every answer, and spaced repetition makes sure things stick — it’s a tutor, not an answer key.' },
+    { q: 'What file types can I upload?', a: 'PDFs, PowerPoint slides, Word documents, images, and photos of handwritten notes. Synapse reads them all and cites its answers back to the exact page.' },
+    { q: 'Does it work for my subject?', a: 'Synapse covers STEM, humanities, social sciences, law, medicine, and languages — from high school through postgraduate level, in 30+ languages.' },
+    { q: 'Is my data private?', a: 'Your notes and conversations are yours. We never sell data or train public models on your materials, and you can delete everything at any time.' },
+    { q: 'Can my university adopt Synapse?', a: 'Yes — institutional plans include course-level integration, instructor dashboards, LMS integration, and admin controls. Get in touch for a pilot.' },
+  ];
+  const faqList = document.getElementById('faq-list');
+  faqList.innerHTML = faqs.map((f, i) => `
+    <div style="border-bottom:1px solid var(--border-hairline)">
+      <button data-faq="${i}" aria-expanded="${i === 0}" style="width:100%;background:none;border:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 4px;font-family:var(--font-sans);font-size:16px;font-weight:600;color:var(--text-body);text-align:left">
+        ${f.q}
+        <span class="chev" style="transition:transform 240ms ease;transform:${i === 0 ? 'rotate(180deg)' : 'none'};flex-shrink:0;display:inline-flex"><i data-lucide="chevron-down" style="width:18px;height:18px;color:var(--color-ink-muted)"></i></span>
+      </button>
+      <div class="faq-body" style="max-height:${i === 0 ? '200px' : '0'};overflow:hidden;transition:max-height 300ms var(--ease-out)">
+        <p style="font-size:15px;line-height:1.55;color:var(--text-muted);margin:0;padding:0 4px 20px;max-width:640px">${f.a}</p>
+      </div>
+    </div>`).join('');
+  faqList.querySelectorAll('[data-faq]').forEach(btn => btn.addEventListener('click', () => {
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+    faqList.querySelectorAll('[data-faq]').forEach(b => {
+      b.setAttribute('aria-expanded', 'false');
+      b.querySelector('.chev').style.transform = 'none';
+      b.parentElement.querySelector('.faq-body').style.maxHeight = '0';
     });
+    if (!isOpen) {
+      btn.setAttribute('aria-expanded', 'true');
+      btn.querySelector('.chev').style.transform = 'rotate(180deg)';
+      const body = btn.parentElement.querySelector('.faq-body');
+      body.style.maxHeight = (body.scrollHeight + 24) + 'px';
+    }
+  }));
+
+  /* Responsive tweaks for mock internals */
+  const mq = window.matchMedia('(max-width: 960px)');
+  function fitMocks() {
+    document.querySelectorAll('.dash-side, .dash-rail').forEach(el => el.style.display = mq.matches ? 'none' : '');
+    const dg = document.querySelector('.dash-grid');
+    if (dg) dg.style.gridTemplateColumns = mq.matches ? '1fr' : '200px 1fr 260px';
+    document.querySelectorAll('.pdf-grid').forEach(el => el.style.gridTemplateColumns = mq.matches ? '1fr' : '1fr 1.2fr');
+  }
+  mq.addEventListener('change', fitMocks); fitMocks();
+
+  /* If already signed in, offer the dashboard instead of sign-up */
+  if (localStorage.getItem('synapse_access_token')) {
+    document.querySelectorAll('a[href="Login.html"].btn').forEach(a => {
+      if (a.textContent.trim().startsWith('Get Synapse')) { a.href = 'Dashboard.html'; a.innerHTML = a.innerHTML.replace('Get Synapse free', 'Open your dashboard'); }
+    });
+  }
+
+  Synapse.initMotion();
+});
 </script>
-</body></html>
+</body>
+</html>

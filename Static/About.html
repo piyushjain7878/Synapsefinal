@@ -1,97 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Synapse - About</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<style type="text/tailwindcss">
-    :root {
-      --deep-blue: #0A0A2A;
-      --soft-gradient-start: #1a1a3a;
-      --soft-gradient-end: #0a0a2a;
-    }
-    body {
-      font-family: 'Spline Sans', sans-serif;
-    }
-    .hero-bg {
-      background: radial-gradient(ellipse at center, var(--soft-gradient-start), var(--soft-gradient-end));
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-bg::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background:
-        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0),
-        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 2px, transparent 0);
-      background-size: 50px 50px;
-      animation: move-grid 20s linear infinite;
-      z-index: 0;
-    }
-    @keyframes move-grid {
-      0% { background-position: 0 0; }
-      100% { background-position: 50px 50px; }
-    }
-    @keyframes fade-in-down {
-      0% {
-        opacity: 0;
-        transform: translateY(-20px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-fade-in-down {
-      animation: fade-in-down 0.8s ease-out forwards;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Synapse</title>
+<meta name="description" content="Why we built Synapse: understanding lives in the connections between ideas.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
 </head>
-<body class="bg-white text-gray-800">
-<div class="relative min-h-screen flex flex-col">
-<header class="absolute top-0 left-0 right-0 z-20 px-10 py-5">
-<div class="container mx-auto flex items-center justify-between">
-<div class="flex items-center gap-3 text-white">
-<svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 38C16.27 38 10 31.73 10 24C10 16.27 16.27 10 24 10C31.73 10 38 16.27 38 24C38 31.73 31.73 38 24 38Z" fill="currentColor" opacity="0.3"></path>
-<path d="M24 12C17.37 12 12 17.37 12 24H14C14 18.48 18.48 14 24 14C29.52 14 34 18.48 34 24H36C36 17.37 30.63 12 24 12Z" fill="currentColor"></path>
-<path d="M24,18c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S27.31,18,24,18z M24,28c-2.21,0-4-1.79-4-4s1.79-4,4-4s4,1.79,4,4 S26.21,28,24,28z" fill="currentColor"></path>
-</svg>
-<h2 class="text-2xl font-bold tracking-tight">Synapse</h2>
-</div>
-<div class="hidden md:flex items-center gap-8">
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Welcome.html">Home</a>
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="About.html">About</a>
-<a class="text-white hover:text-gray-300 transition-colors duration-300 text-sm font-medium" href="Features.html">Features</a>
-<a class="bg-white text-[var(--deep-blue)] font-bold py-2 px-6 rounded-full shadow-lg btn-hover-effect" href="Dashboard.html">
-            Start Learning
-        </a>
-</div>
-</div>
-</header>
-<main class="flex-grow flex items-center justify-center hero-bg">
-<div class="relative z-10 text-center px-4 py-32">
-<div class="max-w-3xl mx-auto">
-<h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6 animate-fade-in-down">
-            About Synapse
-        </h1>
-<p class="text-lg md:text-2xl text-gray-300 mb-10">
-            Synapse is an AI-powered personal learning assistant designed to transform the way you learn. We believe that true understanding comes from making connections, not from memorization. Our platform creates a living map of your knowledge and adapts to your unique learning style, providing you with a personal tutor that's infinitely patient and always available.
-        </p>
-<a href="Welcome.html" class="bg-white text-[var(--deep-blue)] font-bold py-4 px-10 rounded-full text-lg shadow-2xl btn-hover-effect">
-            Go Back
-        </a>
-</div>
-</div>
+<body>
+
+<nav class="site-nav" aria-label="Primary">
+  <a href="Welcome.html" class="brand" id="brand-slot">Synapse</a>
+  <div class="links">
+    <a href="Features.html">Features</a>
+    <a href="About.html" style="font-weight:600">About</a>
+  </div>
+  <a href="Login.html" class="login-link">Log in</a>
+  <a href="Login.html" class="btn btn-utility">Get Synapse free</a>
+</nav>
+
+<main>
+  <section class="section" style="padding:88px 24px 64px">
+    <div style="max-width:760px;margin:0 auto">
+      <div class="reveal">
+        <div class="eyebrow">Our thesis</div>
+        <h1 class="t-heading-1">Learning isn’t storage. It’s structure.</h1>
+      </div>
+      <div class="reveal" style="margin-top:28px;display:flex;flex-direction:column;gap:18px;font-size:17px;line-height:1.6;color:var(--text-secondary);border-left:2px solid var(--border-hairline);padding-left:24px;transition-delay:100ms">
+        <p style="margin:0">Most tools treat your mind like a hard drive — cram facts in and hope they stick. Synapse is built on the opposite belief: <strong style="color:var(--text-body)">understanding lives in the connections between ideas, not the ideas themselves.</strong></p>
+        <p style="margin:0">So we built a companion that thinks in graphs. A patient AI tutor teaches you concept by concept. Every topic becomes a node. Prerequisites gate what comes next. Your progress isn’t a percentage bar — it’s a living map of your own knowledge, lighting up as you connect it.</p>
+        <p style="margin:0">No cramming. No passive video. Just you, a tutor that adapts, and a graph that grows every time you understand something new.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--color-canvas);padding:72px 24px">
+    <div style="max-width:960px;margin:0 auto">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+        <div class="reveal">
+          <div class="cap-card">
+            <span class="icon-tile" style="background:var(--color-accent-purple)"><i data-lucide="sliders-horizontal" style="width:20px;height:20px;color:var(--color-accent-purple-deep)"></i></span>
+            <div style="font-size:16px;font-weight:600;margin:14px 0 6px">Adaptive, not scripted</div>
+            <div style="font-size:14px;line-height:1.45;color:var(--text-muted)">The tutor meets you where you are and reshapes to how you think.</div>
+          </div>
+        </div>
+        <div class="reveal" style="transition-delay:90ms">
+          <div class="cap-card">
+            <span class="icon-tile" style="background:var(--color-accent-teal)"><i data-lucide="git-fork" style="width:20px;height:20px;color:#fff"></i></span>
+            <div style="font-size:16px;font-weight:600;margin:14px 0 6px">Connected, not siloed</div>
+            <div style="font-size:14px;line-height:1.45;color:var(--text-muted)">Every concept lives in relation to the others — the way real understanding works.</div>
+          </div>
+        </div>
+        <div class="reveal" style="transition-delay:180ms">
+          <div class="cap-card">
+            <span class="icon-tile" style="background:var(--color-accent-green)"><i data-lucide="lock-open" style="width:20px;height:20px;color:#fff"></i></span>
+            <div style="font-size:16px;font-weight:600;margin:14px 0 6px">Earned, not given</div>
+            <div style="font-size:14px;line-height:1.45;color:var(--text-muted)">Progress unlocks through mastery. Nothing is handed to you.</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal" style="text-align:center;margin-top:48px">
+        <a href="Login.html" class="btn btn-primary syn-cta">Start your graph <span class="cta-arrow"><i data-lucide="arrow-right" style="width:16px;height:16px"></i></span></a>
+      </div>
+    </div>
+  </section>
 </main>
-</div>
+
+<footer class="site-footer">
+  <div class="fine" style="margin-top:0;padding-top:0;border-top:none">
+    <span>© 2026 Synapse Learning Systems.</span>
+    <a href="Welcome.html">← Home</a>
+  </div>
+</footer>
+
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('brand-slot').innerHTML = Synapse.logoMark(24) + ' Synapse';
+  Synapse.initMotion();
+});
+</script>
 </body>
 </html>

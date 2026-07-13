@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizzes — Synapse</title>
+<meta name="description" content="Generate practice quizzes from your documents, notes, or conversations.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
+<style>
+  .opt { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid var(--border-hairline); border-radius: var(--rounded-md); cursor: pointer; font-size: 14.5px; transition: border-color 140ms, background 140ms; }
+  .opt:hover { border-color: #c9c6c1; }
+  .opt.sel { border-color: var(--color-primary); background: rgba(0,117,222,0.05); }
+  .opt.correct { border-color: var(--color-accent-green); background: rgba(26,174,57,0.08); }
+  .opt.wrong { border-color: var(--color-error); background: rgba(196,50,10,0.06); }
+  .opt-radio { width: 18px; height: 18px; border-radius: 99px; border: 1.5px solid #c9c6c1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .opt.sel .opt-radio { border-color: var(--color-primary); }
+  .opt.sel .opt-radio::after { content: ''; width: 9px; height: 9px; border-radius: 99px; background: var(--color-primary); }
+</style>
+</head>
+<body class="app-body">
+
+<div id="synapse-nav"></div>
+<div class="app-main">
+  <div id="synapse-header"></div>
+  <main class="app-content" style="max-width:860px">
+
+    <div class="reveal in" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div>
+        <h1 class="t-heading-2">Quizzes</h1>
+        <p style="font-size:14px;color:var(--text-muted);margin:6px 0 0">Generate practice quizzes and test yourself with instant explanations.</p>
+      </div>
+      <button id="new-quiz-btn" class="btn btn-primary"><i data-lucide="plus" style="width:15px;height:15px"></i> New quiz</button>
+    </div>
+
+    <!-- Generator panel -->
+    <div id="gen-panel" class="card card-pad reveal in" style="margin-bottom:20px;display:none">
+      <h2 class="t-title" style="font-size:16px;margin-bottom:14px">Create a quiz</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <label class="field-label" style="grid-column:1/-1">Title
+          <input id="q-title" class="input" placeholder="e.g. Biology — Cell Respiration" maxlength="120">
+        </label>
+        <label class="field-label">Source
+          <select id="q-source" class="input">
+            <option value="topic">A topic</option>
+            <option value="docs">Documents / notes</option>
+            <option value="chat">A chat session</option>
+          </select>
+        </label>
+        <label class="field-label">Difficulty
+          <select id="q-difficulty" class="input">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <div id="source-picker" style="grid-column:1/-1"></div>
+        <div style="grid-column:1/-1">
+          <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px">Question types</div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" class="q-type" value="mcq" checked> Multiple choice</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" class="q-type" value="truefalse" checked> True / False</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" class="q-type" value="short"> Short answer</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" class="q-type" value="blank"> Fill in the blank</label>
+          </div>
+        </div>
+        <label class="field-label" style="grid-column:1/-1">Number of questions: <span id="count-val" style="font-weight:600;color:var(--color-primary)">8</span>
+          <input id="q-count" type="range" min="3" max="20" value="8" style="width:100%">
+        </label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button id="generate-btn" class="btn btn-primary"><i data-lucide="sparkles" style="width:15px;height:15px"></i> Generate quiz</button>
+        <button id="cancel-gen" class="btn btn-utility">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Active quiz -->
+    <div id="quiz-view" style="display:none"></div>
+
+    <!-- Quiz list -->
+    <div id="quiz-list" class="reveal in" style="display:flex;flex-direction:column;gap:12px">
+      <div class="skeleton" style="height:72px"></div>
+    </div>
+  </main>
+</div>
+
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  Synapse.renderNav('quiz');
+
+  const genPanel = document.getElementById('gen-panel');
+  const quizView = document.getElementById('quiz-view');
+  const listEl = document.getElementById('quiz-list');
+
+  document.getElementById('q-count').addEventListener('input', e => document.getElementById('count-val').textContent = e.target.value);
+
+  // ---- Source picker ----
+  const sourceSel = document.getElementById('q-source');
+  const picker = document.getElementById('source-picker');
+  async function renderPicker() {
+    const type = sourceSel.value;
+    if (type === 'topic') {
+      picker.innerHTML = `<label class="field-label">Topic<input id="q-topic" class="input" placeholder="e.g. Photosynthesis" maxlength="120"></label>`;
+    } else if (type === 'docs') {
+      picker.innerHTML = `<div class="field-label">Select documents<div id="doc-choices" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">Loading…</div></div>`;
+      try {
+        const [pdfs, notes] = await Promise.all([Synapse.fetchJSON('/documents?category=pdf'), Synapse.fetchJSON('/documents?category=notes')]);
+        const all = [...pdfs.documents, ...notes.documents].filter(d => d.status === 'ready');
+        const box = document.getElementById('doc-choices');
+        box.innerHTML = all.length ? all.map(d => `<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" class="doc-choice" value="${d.id}"> ${Synapse.escapeHtml(d.filename)}</label>`).join('')
+          : '<span style="font-size:13px;color:var(--text-muted)">No ready documents. <a href="Library.html">Upload some →</a></span>';
+      } catch (e) { document.getElementById('doc-choices').textContent = 'Could not load documents.'; }
+    } else {
+      picker.innerHTML = `<div class="field-label">Select a chat session<div id="chat-choices" style="margin-top:4px">Loading…</div></div>`;
+      try {
+        const res = await Synapse.fetchJSON('/chat/sessions');
+        const box = document.getElementById('chat-choices');
+        box.innerHTML = res.sessions.length ? `<select id="q-chat" class="input">${res.sessions.map(s => `<option value="${s.id}">${Synapse.escapeHtml(s.title)}</option>`).join('')}</select>`
+          : '<span style="font-size:13px;color:var(--text-muted)">No chat sessions yet.</span>';
+      } catch (e) { document.getElementById('chat-choices').textContent = 'Could not load sessions.'; }
+    }
+  }
+  sourceSel.addEventListener('change', renderPicker);
+
+  function showGen(show) {
+    genPanel.style.display = show ? 'block' : 'none';
+    if (show) { renderPicker(); genPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+  document.getElementById('new-quiz-btn').addEventListener('click', () => showGen(true));
+  document.getElementById('cancel-gen').addEventListener('click', () => showGen(false));
+
+  // ---- Generate ----
+  document.getElementById('generate-btn').addEventListener('click', async () => {
+    const title = document.getElementById('q-title').value.trim();
+    if (!title) { Synapse.showToast('Give your quiz a title', 'warning'); return; }
+    const types = [...document.querySelectorAll('.q-type:checked')].map(c => c.value);
+    if (!types.length) { Synapse.showToast('Pick at least one question type', 'warning'); return; }
+    const type = sourceSel.value;
+    const body = { title, source_type: type, difficulty: document.getElementById('q-difficulty').value, types, count: +document.getElementById('q-count').value, source_ids: [] };
+    if (type === 'topic') { body.topic = document.getElementById('q-topic').value.trim(); if (!body.topic) { Synapse.showToast('Enter a topic', 'warning'); return; } }
+    else if (type === 'docs') { body.source_ids = [...document.querySelectorAll('.doc-choice:checked')].map(c => c.value); if (!body.source_ids.length) { Synapse.showToast('Select at least one document', 'warning'); return; } }
+    else { const sel = document.getElementById('q-chat'); if (!sel) { Synapse.showToast('No chat session available', 'warning'); return; } body.source_ids = [sel.value]; }
+
+    const btn = document.getElementById('generate-btn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Generating…';
+    try {
+      const res = await Synapse.fetchJSON('/study/quizzes/generate', { method: 'POST', body: JSON.stringify(body) });
+      showGen(false);
+      startQuiz(res.quiz);
+      loadList();
+    } catch (e) { Synapse.showToast(e.message || 'Generation failed', 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = Synapse.icon('sparkles', 15) + ' Generate quiz'; Synapse.refreshIcons(); }
+  });
+
+  // ---- Take a quiz ----
+  let current = null, answers = [], submitted = false;
+  function startQuiz(quiz) {
+    current = quiz; answers = new Array(quiz.questions.length).fill(''); submitted = false;
+    listEl.style.display = 'none';
+    quizView.style.display = 'block';
+    renderQuiz();
+    quizView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderQuiz(results) {
+    const q = current.questions;
+    quizView.innerHTML = `
+      <div class="card card-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h2 class="t-title" style="font-size:17px">${Synapse.escapeHtml(current.title)}</h2>
+          <span style="font-size:13px;color:var(--text-muted)">${q.length} questions · ${current.difficulty}</span></div>
+        <button id="exit-quiz" class="btn btn-utility"><i data-lucide="arrow-left" style="width:14px;height:14px"></i> Back to quizzes</button>
+      </div>
+      <div id="questions" style="display:flex;flex-direction:column;gap:16px"></div>
+      <div id="quiz-actions" style="margin-top:20px"></div>`;
+
+    const qEl = document.getElementById('questions');
+    q.forEach((question, i) => {
+      const res = results ? results[i] : null;
+      const card = document.createElement('div');
+      card.className = 'card card-pad';
+      let inner = `<div style="display:flex;gap:10px;margin-bottom:12px">
+        <span style="width:24px;height:24px;border-radius:99px;background:var(--color-canvas-soft);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0">${i + 1}</span>
+        <div style="font-size:15px;font-weight:500;flex:1">${Synapse.escapeHtml(question.question)}</div></div>`;
+
+      if (question.type === 'mcq' || question.type === 'truefalse') {
+        inner += '<div style="display:flex;flex-direction:column;gap:8px">' + question.options.map(opt => {
+          let cls = 'opt';
+          if (answers[i] === opt && !submitted) cls += ' sel';
+          if (submitted) { if (opt === question.answer) cls += ' correct'; else if (answers[i] === opt) cls += ' wrong'; }
+          return `<div class="${cls}" data-q="${i}" data-opt="${Synapse.escapeHtml(opt)}"><span class="opt-radio"></span>${Synapse.escapeHtml(opt)}</div>`;
+        }).join('') + '</div>';
+      } else {
+        const val = answers[i] ? `value="${Synapse.escapeHtml(answers[i])}"` : '';
+        inner += `<input class="input short-ans" data-q="${i}" ${val} placeholder="Type your answer…" ${submitted ? 'disabled' : ''}>`;
+        if (submitted) inner += `<div style="font-size:13px;margin-top:8px;color:${res.correct ? 'var(--color-accent-green)' : 'var(--color-error)'}">${res.correct ? '✓ Correct' : '✗ Answer: ' + Synapse.escapeHtml(question.answer)}</div>`;
+      }
+      if (submitted && question.explanation) {
+        inner += `<div style="margin-top:12px;font-size:13px;color:var(--text-muted);background:var(--color-canvas-soft);border-radius:8px;padding:10px 12px;line-height:1.5"><strong>Why:</strong> ${Synapse.escapeHtml(question.explanation)}</div>`;
+      }
+      card.innerHTML = inner;
+      qEl.appendChild(card);
+    });
+
+    // wire inputs
+    qEl.querySelectorAll('.opt').forEach(o => o.addEventListener('click', () => {
+      if (submitted) return;
+      const qi = +o.dataset.q;
+      answers[qi] = o.dataset.opt;
+      qEl.querySelectorAll(`[data-q="${qi}"]`).forEach(x => x.classList.remove('sel'));
+      o.classList.add('sel');
+    }));
+    qEl.querySelectorAll('.short-ans').forEach(inp => inp.addEventListener('input', () => answers[+inp.dataset.q] = inp.value));
+
+    const actions = document.getElementById('quiz-actions');
+    if (!submitted) {
+      actions.innerHTML = `<button id="submit-quiz" class="btn btn-primary btn-block">Submit answers</button>`;
+      document.getElementById('submit-quiz').addEventListener('click', submitQuiz);
+    } else {
+      const score = results.filter(r => r.correct).length;
+      const wrongCount = results.length - score;
+      actions.innerHTML = `<div class="card card-pad" style="text-align:center">
+        <div style="font-size:32px;font-weight:700;color:var(--color-primary)">${score} / ${results.length}</div>
+        <div style="font-size:14px;color:var(--text-muted);margin:4px 0 16px">${Math.round(score / results.length * 100)}% correct</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          ${wrongCount ? '<button id="retry-wrong" class="btn btn-primary"><i data-lucide="rotate-ccw" style="width:14px;height:14px"></i> Retry ' + wrongCount + ' incorrect</button>' : ''}
+          <button id="retake" class="btn btn-utility">Retake all</button>
+          <button id="done-quiz" class="btn btn-utility">Back to quizzes</button>
+        </div></div>`;
+      Synapse.refreshIcons();
+      if (wrongCount) document.getElementById('retry-wrong').addEventListener('click', () => retryWrong(results));
+      document.getElementById('retake').addEventListener('click', () => startQuiz(current));
+      document.getElementById('done-quiz').addEventListener('click', exitQuiz);
+    }
+    document.getElementById('exit-quiz').addEventListener('click', exitQuiz);
+    Synapse.refreshIcons();
+  }
+
+  async function submitQuiz() {
+    const btn = document.getElementById('submit-quiz');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Scoring…';
+    try {
+      const res = await Synapse.fetchJSON(`/study/quizzes/${current.id}/attempts`, { method: 'POST', body: JSON.stringify({ answers }) });
+      submitted = true;
+      renderQuiz(res.results);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadList();
+    } catch (e) { Synapse.showToast(e.message || 'Could not score quiz', 'error'); btn.disabled = false; btn.textContent = 'Submit answers'; }
+  }
+
+  function retryWrong(results) {
+    // Build a filtered quiz of only the missed questions
+    const wrongIdx = results.map((r, i) => r.correct ? -1 : i).filter(i => i >= 0);
+    const subset = { ...current, questions: wrongIdx.map(i => current.questions[i]) };
+    startQuiz(subset);
+  }
+
+  function exitQuiz() {
+    quizView.style.display = 'none';
+    listEl.style.display = 'flex';
+    current = null;
+  }
+
+  // ---- List ----
+  async function loadList() {
+    try {
+      const res = await Synapse.fetchJSON('/study/quizzes');
+      const quizzes = res.quizzes || [];
+      if (!quizzes.length) {
+        listEl.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted)">
+          <i data-lucide="list-checks" style="width:32px;height:32px;color:var(--color-primary);margin-bottom:8px"></i>
+          <div style="font-size:15px;font-weight:600;color:var(--text-body)">No quizzes yet</div>
+          <div style="font-size:13.5px;margin-top:4px">Generate one from a topic, your documents, or a chat.</div></div>`;
+        Synapse.refreshIcons(); return;
+      }
+      listEl.innerHTML = quizzes.map(q => `
+        <div class="card card-pad lift" style="display:flex;align-items:center;gap:14px;cursor:pointer" data-open="${q.id}">
+          <span class="icon-tile" style="width:40px;height:40px;border-radius:10px;background:var(--color-accent-green)"><i data-lucide="list-checks" style="width:19px;height:19px;color:#fff"></i></span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Synapse.escapeHtml(q.title)}</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">${q.question_count} questions · ${q.difficulty}${q.attempts ? ' · best ' + Math.round(q.best_ratio * 100) + '%' : ' · not attempted'}</div>
+          </div>
+          <button class="icon-btn" data-del="${q.id}" aria-label="Delete quiz"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button>
+        </div>`).join('');
+      listEl.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-del]')) return;
+        try { const r = await Synapse.fetchJSON('/study/quizzes/' + el.dataset.open); startQuiz(r.quiz); }
+        catch (err) { Synapse.showToast('Could not open quiz', 'error'); }
+      }));
+      listEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try { await Synapse.fetchJSON('/study/quizzes/' + b.dataset.del, { method: 'DELETE' }); loadList(); }
+        catch (err) { Synapse.showToast('Delete failed', 'error'); }
+      }));
+      Synapse.refreshIcons();
+    } catch (e) { listEl.innerHTML = '<div class="card card-pad" style="text-align:center;color:var(--text-muted)">Could not load quizzes.</div>'; }
+  }
+
+  loadList();
+  Synapse.trackStudyTime();
+  Synapse.initMotion();
+});
+</script>
+</body>
+</html>

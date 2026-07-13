@@ -1,0 +1,42 @@
+# ---- Secrets & environment ----
+.env
+.env.*
+!.env.example
+.dev_secret_key
+
+# ---- Databases & user data (never commit) ----
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+users.db
+chat_history.json
+progress_db.json
+data/uploads/
+data/*.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# ---- Build / logs ----
+*.log
+dist/
+build/
+node_modules/
+
+# ---- Scratch / design extraction artifacts ----
+design/_extracted_design.html
+design/_mod_*.jsx

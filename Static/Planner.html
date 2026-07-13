@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Planner — Synapse</title>
+<meta name="description" content="Plan your exams — auto-generated study schedules that adapt as you complete topics.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230075de%22/%3E%3Cpath%20d%3D%22M12%205.5L6.2%2015.9H17.8L12%205.5Z%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%226.2%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%2215.9%22%20r%3D%221.9%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/synapse.css?v=3">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" integrity="sha384-mooE85Luwgx+AyykX7e90VcN8/QCFTSIwPuHLmvcsLVoA0en7lKYb9XlOzn5G2co" crossorigin="anonymous" defer></script>
+<script src="js/common.js?v=3" defer></script>
+<script src="js/nav.js?v=3" defer></script>
+<style>
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-cell { aspect-ratio: 1; border: 1px solid var(--border-hairline); border-radius: 8px; padding: 5px 6px; font-size: 11px; display: flex; flex-direction: column; overflow: hidden; background: var(--surface-card); }
+  .cal-cell.muted { background: var(--color-canvas-soft); opacity: 0.55; }
+  .cal-cell.study { border-color: var(--color-primary); }
+  .cal-cell.review { border-color: var(--color-accent-orange); background: rgba(221,91,0,0.05); }
+  .cal-cell.exam { border-color: var(--color-error); background: rgba(196,50,10,0.08); }
+  .cal-dot { width: 6px; height: 6px; border-radius: 99px; margin-top: auto; }
+  .topic-chk { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border-hairline); border-radius: var(--rounded-md); cursor: pointer; transition: background 140ms; }
+  .topic-chk:hover { background: var(--color-canvas-soft); }
+  .topic-chk.done { opacity: 0.6; }
+  .topic-chk.done .topic-name { text-decoration: line-through; }
+</style>
+</head>
+<body class="app-body">
+
+<div id="synapse-nav"></div>
+<div class="app-main">
+  <div id="synapse-header"></div>
+  <main class="app-content" style="max-width:920px">
+
+    <div class="reveal in" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div>
+        <h1 class="t-heading-2">Exam planner</h1>
+        <p style="font-size:14px;color:var(--text-muted);margin:6px 0 0">Set an exam date, list your syllabus, and get an adaptive study schedule.</p>
+      </div>
+      <button id="new-exam-btn" class="btn btn-primary"><i data-lucide="plus" style="width:15px;height:15px"></i> New exam</button>
+    </div>
+
+    <div id="gen-panel" class="card card-pad reveal in" style="margin-bottom:20px;display:none">
+      <h2 class="t-title" style="font-size:16px;margin-bottom:14px">Plan an exam</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <label class="field-label">Exam name<input id="e-title" class="input" placeholder="e.g. Biology Final" maxlength="120"></label>
+        <label class="field-label">Exam date<input id="e-date" type="date" class="input"></label>
+        <label class="field-label" style="grid-column:1/-1">Syllabus topics (one per line)
+          <textarea id="e-topics" class="input" rows="5" placeholder="Photosynthesis&#10;Cellular Respiration&#10;Genetics&#10;Ecology" style="resize:vertical"></textarea>
+        </label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button id="e-create" class="btn btn-primary"><i data-lucide="calendar-plus" style="width:15px;height:15px"></i> Generate schedule</button>
+        <button id="e-cancel" class="btn btn-utility">Cancel</button>
+      </div>
+    </div>
+
+    <div id="detail-view" style="display:none"></div>
+    <div id="exam-list" class="reveal in" style="display:flex;flex-direction:column;gap:14px">
+      <div class="skeleton" style="height:96px"></div>
+    </div>
+  </main>
+</div>
+
+<script defer>
+document.addEventListener('DOMContentLoaded', function () {
+  Synapse.renderNav('planner');
+
+  const genPanel = document.getElementById('gen-panel');
+  const detailView = document.getElementById('detail-view');
+  const listEl = document.getElementById('exam-list');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // default date = 2 weeks out
+  const d = new Date(); d.setDate(d.getDate() + 14);
+  document.getElementById('e-date').value = d.toISOString().slice(0, 10);
+  document.getElementById('e-date').min = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+  function showGen(show) { genPanel.style.display = show ? 'block' : 'none'; }
+  document.getElementById('new-exam-btn').addEventListener('click', () => showGen(true));
+  document.getElementById('e-cancel').addEventListener('click', () => showGen(false));
+
+  document.getElementById('e-create').addEventListener('click', async () => {
+    const title = document.getElementById('e-title').value.trim();
+    const date = document.getElementById('e-date').value;
+    const topics = document.getElementById('e-topics').value.split('\n').map(t => t.trim()).filter(Boolean);
+    if (!title) { Synapse.showToast('Name your exam', 'warning'); return; }
+    if (!date) { Synapse.showToast('Pick an exam date', 'warning'); return; }
+    if (!topics.length) { Synapse.showToast('Add at least one topic', 'warning'); return; }
+    const btn = document.getElementById('e-create');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Generating…';
+    try {
+      const res = await Synapse.fetchJSON('/study/exams', { method: 'POST', body: JSON.stringify({ title, exam_date: date, topics }) });
+      showGen(false);
+      document.getElementById('e-title').value = ''; document.getElementById('e-topics').value = '';
+      openExam(res.exam.id); loadList();
+    } catch (e) { Synapse.showToast(e.message || 'Could not create plan', 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = Synapse.icon('calendar-plus', 15) + ' Generate schedule'; Synapse.refreshIcons(); }
+  });
+
+  // ---- Detail / calendar ----
+  async function openExam(id) {
+    try {
+      const list = await Synapse.fetchJSON('/study/exams');
+      const exam = list.exams.find(e => e.id === id);
+      if (!exam) return;
+      renderDetail(exam);
+    } catch (e) { Synapse.showToast('Could not open exam', 'error'); }
+  }
+
+  function renderDetail(exam) {
+    listEl.style.display = 'none'; genPanel.style.display = 'none';
+    detailView.style.display = 'block';
+    const done = exam.syllabus.filter(s => s.done).length;
+    const pct = Math.round(done / Math.max(1, exam.syllabus.length) * 100);
+    const examDate = new Date(exam.exam_date + 'T00:00:00');
+
+    detailView.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div>
+          <button id="back" class="btn btn-utility" style="margin-bottom:10px"><i data-lucide="arrow-left" style="width:14px;height:14px"></i> All exams</button>
+          <h2 class="t-heading-3">${Synapse.escapeHtml(exam.title)}</h2>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">${examDate.toDateString()}</div>
+        </div>
+        <div style="display:flex;gap:20px;text-align:center">
+          <div><div style="font-size:26px;font-weight:700;color:${exam.days_left <= 3 ? 'var(--color-error)' : 'var(--color-primary)'}">${exam.days_left}</div><div style="font-size:11px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px">days left</div></div>
+          <div><div style="font-size:26px;font-weight:700">${pct}%</div><div style="font-size:11px;color:var(--text-caption);text-transform:uppercase;letter-spacing:.4px">covered</div></div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 class="t-title" style="font-size:15px">Syllabus</h3>
+          <button id="del-exam" class="btn btn-danger" style="padding:5px 12px;font-size:13px"><i data-lucide="trash-2" style="width:13px;height:13px"></i> Delete plan</button>
+        </div>
+        <div id="topics" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:16px">
+        <h3 class="t-title" style="font-size:15px;margin-bottom:6px">Recommendation</h3>
+        <p id="reco" style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin:0"></p>
+      </div>
+
+      <div class="card card-pad">
+        <h3 class="t-title" style="font-size:15px;margin-bottom:14px">Study calendar</h3>
+        <div id="calendar"></div>
+      </div>`;
+
+    // topics
+    const topicsEl = detailView.querySelector('#topics');
+    topicsEl.innerHTML = exam.syllabus.map(s => `
+      <div class="topic-chk ${s.done ? 'done' : ''}" data-topic="${Synapse.escapeHtml(s.topic)}">
+        <span class="doc-check" style="${s.done ? 'background:var(--color-accent-green);border-color:var(--color-accent-green);color:#fff' : ''}">${s.done ? Synapse.icon('check', 12) : ''}</span>
+        <span class="topic-name" style="font-size:14px;flex:1">${Synapse.escapeHtml(s.topic)}</span>
+      </div>`).join('');
+    topicsEl.querySelectorAll('[data-topic]').forEach(el => el.addEventListener('click', () => toggleTopic(exam.id, el.dataset.topic, !el.classList.contains('done'))));
+
+    // recommendation
+    const pending = exam.syllabus.filter(s => !s.done);
+    const reco = detailView.querySelector('#reco');
+    if (!pending.length) reco.textContent = '🎉 You\'ve covered the entire syllabus. Spend remaining days on review quizzes and past papers.';
+    else {
+      const perDay = Math.max(1, Math.ceil(pending.length / Math.max(1, exam.days_left)));
+      reco.textContent = `${pending.length} topic${pending.length > 1 ? 's' : ''} left across ${exam.days_left} day${exam.days_left !== 1 ? 's' : ''}. Aim for about ${perDay} topic${perDay > 1 ? 's' : ''} per day, then reserve the final days for review. Next up: ${pending[0].topic}.`;
+    }
+
+    renderCalendar(exam);
+    Synapse.refreshIcons();
+    detailView.querySelector('#back').addEventListener('click', exitDetail);
+    detailView.querySelector('#del-exam').addEventListener('click', async () => {
+      const ok = await Synapse.confirm({
+        title: 'Delete exam plan?',
+        body: `“${Synapse.escapeHtml(exam.title)}” and its study schedule will be permanently removed.`,
+        confirmText: 'Delete', danger: true,
+      });
+      if (!ok) return;
+      try { await Synapse.fetchJSON('/study/exams/' + exam.id, { method: 'DELETE' }); exitDetail(); loadList(); }
+      catch (e) { Synapse.showToast('Delete failed', 'error'); }
+    });
+    detailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderCalendar(exam) {
+    const byDate = {};
+    exam.schedule.forEach(d => byDate[d.date] = d);
+    const examDate = exam.exam_date;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    // window: today → exam date, padded to week rows
+    const start = new Date(today);
+    start.setDate(start.getDate() - start.getDay()); // back to Sunday
+    const end = new Date(examDate + 'T00:00:00');
+    const totalDays = Math.ceil((end - start) / 86400000) + (7 - end.getDay());
+    const cells = [];
+    const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    let html = `<div class="cal-grid" style="margin-bottom:6px">${dow.map(d => `<div style="text-align:center;font-size:11px;font-weight:600;color:var(--text-caption)">${d}</div>`).join('')}</div><div class="cal-grid">`;
+    for (let i = 0; i <= totalDays; i++) {
+      const cur = new Date(start); cur.setDate(start.getDate() + i);
+      const iso = cur.toISOString().slice(0, 10);
+      const isPast = cur < today;
+      const isExam = iso === examDate;
+      const plan = byDate[iso];
+      let cls = 'cal-cell';
+      if (cur < today || cur > end) cls += ' muted';
+      if (isExam) cls += ' exam';
+      else if (plan && plan.type === 'review') cls += ' review';
+      else if (plan) cls += ' study';
+      const label = `${MONTHS[cur.getMonth()]} ${cur.getDate()}`;
+      let content = `<div style="font-weight:600">${cur.getDate()}</div>`;
+      if (isExam) content += `<div style="font-size:9px;color:var(--color-error);font-weight:600">EXAM</div>`;
+      else if (plan) content += `<div style="font-size:9px;line-height:1.2;color:var(--text-muted);overflow:hidden;max-height:22px">${Synapse.escapeHtml((plan.topics[0] || '').slice(0, 18))}</div>`;
+      html += `<div class="${cls}" title="${label}${plan ? ': ' + Synapse.escapeHtml(plan.topics.join(', ')) : ''}">${content}</div>`;
+    }
+    html += '</div>';
+    detailView.querySelector('#calendar').innerHTML = html;
+  }
+
+  async function toggleTopic(examId, topic, done) {
+    try {
+      const res = await Synapse.fetchJSON('/study/exams/' + examId + '/topics', { method: 'PATCH', body: JSON.stringify({ topic, done }) });
+      renderDetail({ ...res.exam, days_left: daysLeft(res.exam.exam_date) });
+      loadList();
+    } catch (e) { Synapse.showToast('Could not update', 'error'); }
+  }
+  function daysLeft(dateStr) { return Math.ceil((new Date(dateStr + 'T00:00:00') - new Date().setHours(0, 0, 0, 0)) / 86400000); }
+
+  function exitDetail() { detailView.style.display = 'none'; listEl.style.display = 'flex'; }
+
+  // ---- List ----
+  async function loadList() {
+    try {
+      const res = await Synapse.fetchJSON('/study/exams');
+      const exams = res.exams || [];
+      if (!exams.length) {
+        listEl.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted)">
+          <i data-lucide="calendar-days" style="width:32px;height:32px;color:var(--color-primary);margin-bottom:8px"></i>
+          <div style="font-size:15px;font-weight:600;color:var(--text-body)">No exams planned</div>
+          <div style="font-size:13.5px;margin-top:4px">Add an exam date and syllabus to get an adaptive schedule.</div></div>`;
+        Synapse.refreshIcons(); return;
+      }
+      listEl.innerHTML = exams.map(e => {
+        const urgent = e.days_left <= 3;
+        return `<div class="card card-pad lift" style="display:flex;align-items:center;gap:14px;cursor:pointer" data-open="${e.id}">
+          <span class="icon-tile" style="width:44px;height:44px;border-radius:11px;background:${urgent ? 'var(--color-accent-orange)' : 'var(--color-accent-sky)'}"><i data-lucide="calendar-days" style="width:20px;height:20px;color:#fff"></i></span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Synapse.escapeHtml(e.title)}</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">${e.syllabus.length} topics · ${e.progress}% covered</div>
+            <div style="height:5px;border-radius:3px;background:var(--color-canvas-soft);overflow:hidden;margin-top:8px;max-width:220px"><div style="height:100%;width:${e.progress}%;background:var(--color-accent-green);border-radius:3px"></div></div>
+          </div>
+          <div style="text-align:center;flex-shrink:0"><div style="font-size:22px;font-weight:700;color:${urgent ? 'var(--color-error)' : 'var(--color-primary)'}">${e.days_left}</div><div style="font-size:10px;color:var(--text-caption);text-transform:uppercase">days</div></div>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openExam(el.dataset.open)));
+      Synapse.refreshIcons();
+    } catch (e) { listEl.innerHTML = '<div class="card card-pad" style="text-align:center;color:var(--text-muted)">Could not load exams.</div>'; }
+  }
+
+  loadList();
+  Synapse.trackStudyTime();
+  Synapse.initMotion();
+});
+</script>
+</body>
+</html>
