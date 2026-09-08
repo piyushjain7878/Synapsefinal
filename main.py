@@ -305,7 +305,7 @@ async def chat_endpoint(request: Request, payload: ChatRequest, user = Depends(a
     final_messages = [system_prompt] + user_messages
 
     groq_payload = {
-        "model": "llama-3.1-8b-instant",
+        "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         "messages": final_messages,
         "temperature": 0.7,
     }

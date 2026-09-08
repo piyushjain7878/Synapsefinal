@@ -17,8 +17,13 @@ import httpx
 logger = logging.getLogger("synapse.ai")
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-CHAT_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+CHAT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct")
+
+# Vision / OCR is served by Google Gemini (this account has no Groq vision model).
+# Gemini exposes an OpenAI-compatible endpoint, so the same message shape works.
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", "gemini-2.0-flash")
 
 DEMO_NOTICE = ("*(Demo Mode)* No AI key is configured, so this is a simulated response. "
                "Add a valid `GROQ_API_KEY` to the `.env` file to enable full AI capabilities.")
@@ -27,6 +32,13 @@ DEMO_NOTICE = ("*(Demo Mode)* No AI key is configured, so this is a simulated re
 def _api_key() -> Optional[str]:
     key = os.getenv("GROQ_API_KEY", "")
     if not key or "PASTE_YOUR" in key or "your_key_here" in key or "your_groq_api_key_here" in key:
+        return None
+    return key
+
+
+def _gemini_key() -> Optional[str]:
+    key = os.getenv("GEMINI_API_KEY", "")
+    if not key or "your_" in key.lower() or "paste" in key.lower():
         return None
     return key
 
@@ -104,28 +116,42 @@ async def stream(messages: List[Dict], temperature: float = 0.7, model: str = No
 
 
 async def vision(prompt: str, image_b64: str, mime: str = "image/jpeg", system: str = None) -> str:
-    """Multimodal completion over one image."""
-    if not is_live():
+    """Multimodal completion over one image (OCR-friendly).
+
+    Prefers Google Gemini (strong OCR, and the vision provider configured for
+    this account); falls back to a Groq vision model if no Gemini key is set,
+    and to a demo notice if neither provider is configured.
+    """
+    gkey = _gemini_key()
+    if not gkey and not is_live():
         return DEMO_NOTICE
-    messages = []
     if system:
-        # Vision models on Groq accept system prompts folded into the user turn.
+        # Vision endpoints accept a system instruction folded into the user turn.
         prompt = system + "\n\n" + prompt
-    messages.append({
+    messages = [{
         "role": "user",
         "content": [
             {"type": "text", "text": prompt},
             {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{image_b64}"}},
         ],
-    })
+    }]
+    if gkey:
+        url = GEMINI_URL
+        headers = {"Authorization": f"Bearer {gkey}", "Content-Type": "application/json"}
+        model = GEMINI_VISION_MODEL
+    else:
+        url = GROQ_URL
+        headers = _headers()
+        model = VISION_MODEL
     try:
+        # Low temperature keeps text extraction (OCR) faithful.
         async with httpx.AsyncClient(timeout=90.0) as client:
-            res = await client.post(GROQ_URL, json={"model": VISION_MODEL, "messages": messages, "temperature": 0.4},
-                                    headers=_headers())
+            res = await client.post(url, json={"model": model, "messages": messages, "temperature": 0.2},
+                                    headers=headers)
             res.raise_for_status()
             return res.json()["choices"][0]["message"]["content"]
     except Exception as e:
-        logger.error(f"AI vision failed: {e}")
+        logger.error(f"AI vision failed (model={model}): {e}")
         raise _friendly(e)
 
 
